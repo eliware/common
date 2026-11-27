@@ -1,4 +1,4 @@
-import createOperationLogger from "../../src/path/operation-logger.mjs";
+import createOperationLogger from "../../../src/path/operation/logging.mjs";
 
 test("logs successful path operations with their result type", () => {
   const logger = { log: jest.fn() };

@@ -6,7 +6,7 @@ import fileUrlToPath from "./file-url-to-path.mjs";
 import __methods1 from "./base.mjs";
 const { getCurrentDirname, getCurrentFilename } = __methods1;
 import inputClassification from "./input-classification.mjs";
-import createOperationLogger from "./operation-logger.mjs";
+import createOperationLogger from "./operation/logging.mjs";
 const { classifyDirectoryInput, classifyFileUrlInput } = inputClassification;
 
 const createPathHelpers = ({ logger = defaultLogger } = {}) => {

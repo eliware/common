@@ -1,12 +1,15 @@
 import createAbortCleanup from "./cleanup.mjs";
 import createAbortListener from "./listener.mjs";
-import aggregateCleanup from "./aggregate-cleanup.mjs";
+import createRegistrationCleanup from "./registration-cleanup.mjs";
 
 const createAbortRegistration = ({ signal, removeHandlers }) => {
   const abortCleanup = createAbortCleanup({ signal });
   let abortListener;
-  const cleanup = () =>
-    aggregateCleanup(() => abortCleanup.remove(abortListener.getHandler()), removeHandlers);
+  const cleanup = createRegistrationCleanup({
+    abortCleanup,
+    getAbortHandler: () => abortListener.getHandler(),
+    removeHandlers,
+  });
   abortListener = createAbortListener({ signal, onAbort: cleanup });
 
   return { attach: abortListener.attach, removeHandlers: cleanup };
