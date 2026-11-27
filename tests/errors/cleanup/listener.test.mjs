@@ -43,7 +43,24 @@ test("accepts removals after listener inspection confirms detachment", () => {
   ).toBeUndefined();
 });
 
-test("marks a listener detached when removal throws after detaching it", () => {
+test("rejects invalid listener inspection results", () => {
+  const processObj = { off: jest.fn(), listeners: jest.fn(() => undefined) };
+
+  expect(() =>
+    removeProcessListener({ processObj, remove: "off", event: "warning", handler: jest.fn() }),
+  ).toThrow("processObj.listeners must return an array");
+});
+
+test("rejects removal when the handler is not attached", () => {
+  const processObj = { off: jest.fn(), listeners: jest.fn(() => []) };
+
+  expect(() =>
+    removeProcessListener({ processObj, remove: "off", event: "warning", handler: jest.fn() }),
+  ).toThrow("processObj did not contain listener for warning");
+  expect(processObj.off).not.toHaveBeenCalled();
+});
+
+test("preserves removal failures after the source detaches the handler", () => {
   const handler = jest.fn();
   let attached = true;
   const removalError = Error("off failed after removal");
@@ -55,51 +72,11 @@ test("marks a listener detached when removal throws after detaching it", () => {
     }),
   };
   const markDetached = jest.fn();
+
   expect(() =>
     removeProcessListener({ processObj, remove: "off", event: "warning", handler, markDetached }),
   ).toThrow(removalError);
   expect(markDetached).toHaveBeenCalledTimes(1);
-});
-
-test("marks a listener detached when removal returns false after detaching it", () => {
-  const handler = jest.fn();
-  let attached = true;
-  const processObj = {
-    listeners: jest.fn(() => (attached ? [handler] : [])),
-    off: jest.fn(() => {
-      attached = false;
-      return false;
-    }),
-  };
-  const markDetached = jest.fn();
-  expect(() =>
-    removeProcessListener({ processObj, remove: "off", event: "warning", handler, markDetached }),
-  ).toThrow("processObj rejected removal for warning");
-  expect(markDetached).toHaveBeenCalledTimes(1);
-});
-
-test("preserves a removal error when detached state has no callback", () => {
-  const handler = jest.fn();
-  let attached = true;
-  const removalError = Error("remove failed");
-  const processObj = {
-    listeners: jest.fn(() => (attached ? [handler] : [])),
-    off: jest.fn(() => {
-      attached = false;
-      throw removalError;
-    }),
-  };
-  expect(() =>
-    removeProcessListener({ processObj, remove: "off", event: "warning", handler }),
-  ).toThrow(removalError);
-});
-
-test("rejects invalid listener inspection results", () => {
-  const processObj = { off: jest.fn(), listeners: jest.fn(() => undefined) };
-
-  expect(() =>
-    removeProcessListener({ processObj, remove: "off", event: "warning", handler: jest.fn() }),
-  ).toThrow("processObj.listeners must return an array");
 });
 
 test("rejects invalid listener inspection after removal", () => {

@@ -1,3 +1,5 @@
+import markDetachedAfterRemoval from "./detached-state.mjs";
+
 function removeProcessListener({ processObj, remove, event, handler, markDetached }) {
   const attachedListeners = processObj.listeners(event);
   if (!Array.isArray(attachedListeners))
@@ -9,17 +11,11 @@ function removeProcessListener({ processObj, remove, event, handler, markDetache
   try {
     result = processObj[remove](event, handler);
   } catch (error) {
-    try {
-      const listeners = processObj.listeners(event);
-      if (Array.isArray(listeners) && !listeners.includes(handler)) markDetached?.();
-    } catch {}
+    markDetachedAfterRemoval({ processObj, event, handler, markDetached });
     throw error;
   }
   if (result === false) {
-    try {
-      const listeners = processObj.listeners(event);
-      if (Array.isArray(listeners) && !listeners.includes(handler)) markDetached?.();
-    } catch {}
+    markDetachedAfterRemoval({ processObj, event, handler, markDetached });
     throw new Error(`processObj rejected removal for ${event}`);
   }
   const listeners = processObj.listeners(event);

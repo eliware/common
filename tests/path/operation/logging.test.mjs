@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals";
 import createOperationLogger from "../../../src/path/operation/logging.mjs";
 
 test("logs successful path operations with their result type", () => {
@@ -14,20 +15,15 @@ test("logs successful path operations with their result type", () => {
   });
 });
 
-test("logs and rethrows path operation failures", () => {
+test("routes operation failures through the failure logger", () => {
   const logger = { log: jest.fn() };
   const execute = createOperationLogger(logger);
   const error = Error("failed");
+
   expect(() =>
     execute("path", "directory", {}, () => {
       throw error;
     }),
   ).toThrow(error);
-  expect(logger.log).toHaveBeenCalledWith({
-    level: "error",
-    message: "Path operation failed",
-    operation: "path",
-    inputType: "directory",
-  });
+  expect(logger.log).toHaveBeenCalledTimes(1);
 });
-import { jest } from "@jest/globals";

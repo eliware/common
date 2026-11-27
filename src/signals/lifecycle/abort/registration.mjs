@@ -1,18 +1,15 @@
-import createAbortCleanup from "./cleanup.mjs";
-import createAbortListener from "./listener.mjs";
+import createAbortListenerRegistration from "./listener-registration.mjs";
 import createRegistrationCleanup from "./registration-cleanup.mjs";
 
 const createAbortRegistration = ({ signal, removeHandlers }) => {
-  const abortCleanup = createAbortCleanup({ signal });
-  let abortListener;
+  let listenerRegistration;
   const cleanup = createRegistrationCleanup({
-    abortCleanup,
-    getAbortHandler: () => abortListener.getHandler(),
+    removeAbortListener: () => listenerRegistration.remove(),
     removeHandlers,
   });
-  abortListener = createAbortListener({ signal, onAbort: cleanup });
+  listenerRegistration = createAbortListenerRegistration({ signal, onAbort: cleanup });
 
-  return { attach: abortListener.attach, removeHandlers: cleanup };
+  return { attach: listenerRegistration.attach, removeHandlers: cleanup };
 };
 
 export default createAbortRegistration;

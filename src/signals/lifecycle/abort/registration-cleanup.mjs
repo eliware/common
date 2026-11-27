@@ -1,7 +1,7 @@
 import aggregateCleanup from "./aggregate-cleanup.mjs";
 
-function createRegistrationCleanup({ abortCleanup, getAbortHandler, removeHandlers }) {
-  return () => aggregateCleanup(() => abortCleanup.remove(getAbortHandler()), removeHandlers);
+function createRegistrationCleanup({ removeAbortListener, removeHandlers }) {
+  return () => aggregateCleanup(removeAbortListener, removeHandlers);
 }
 
 export default createRegistrationCleanup;

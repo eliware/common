@@ -1,17 +1,12 @@
+import logOperationFailure from "./failure.mjs";
+
 function createOperationLogger(logger) {
   return (operation, inputType, context, action) => {
     let result;
     try {
       result = action();
     } catch (error) {
-      logger.log({
-        level: "error",
-        message: "Path operation failed",
-        operation,
-        inputType,
-        ...context,
-      });
-      throw error;
+      logOperationFailure(logger, operation, inputType, context, error);
     }
 
     logger.log({
