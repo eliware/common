@@ -1,5 +1,4 @@
-import __methods from "./before-exit.mjs";
-const { createBeforeExit } = __methods;
+import createBeforeExitRegistration from "./before/exit-registration.mjs";
 import createHookRunner from "./hooks.mjs";
 import createExitPolicy from "./exit-policy.mjs";
 
@@ -50,7 +49,7 @@ const createShutdown = ({ hooks, log, processObj, exit, exitCode }) => {
     exitPolicy.request();
     return shutdown(receivedSignal);
   };
-  const onBeforeExit = createBeforeExit({
+  const onBeforeExit = createBeforeExitRegistration({
     isActive: () => active,
     isShuttingDown: () => shuttingDown,
     getShutdownPromise: () => shutdownPromise,

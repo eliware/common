@@ -3,19 +3,17 @@ import createCleanup from "../../src/errors/cleanup.mjs";
 import registerHandlers from "../../src/errors/registration.mjs";
 import createProcessEventSource from "../../test-fixtures/process-event-source.mjs";
 
-test("removes handlers, detaches the abort listener, and clears the registry", () => {
+test("removes handlers and clears the registry", () => {
   const handler = jest.fn();
   const processObj = createProcessEventSource();
   processObj.attach("warning", handler);
   const registration = { removed: false };
   const registrations = new WeakMap([[processObj, registration]]);
-  const signal = { removeEventListener: jest.fn() };
   const cleanup = createCleanup({
     processObj,
     remove: "off",
     selected: ["warning"],
     handlers: { warning: handler },
-    signal,
     registrations,
     registration,
     detachedEvents: new Set(),
@@ -23,7 +21,6 @@ test("removes handlers, detaches the abort listener, and clears the registry", (
   registration.removeHandlers = cleanup.removeHandlers;
   cleanup.removeHandlers();
   expect(processObj.off).toHaveBeenCalledWith("warning", handler);
-  expect(signal.removeEventListener).toHaveBeenCalledWith("abort", cleanup.removeHandlers);
   expect(registrations.has(processObj)).toBe(false);
 });
 

@@ -6,6 +6,7 @@ import fileUrlToPath from "./file-url-to-path.mjs";
 import __methods1 from "./base.mjs";
 const { getCurrentDirname, getCurrentFilename } = __methods1;
 import inputClassification from "./input-classification.mjs";
+import createOperationLogger from "./operation-logger.mjs";
 const { classifyDirectoryInput, classifyFileUrlInput } = inputClassification;
 
 const createPathHelpers = ({ logger = defaultLogger } = {}) => {
@@ -13,31 +14,7 @@ const createPathHelpers = ({ logger = defaultLogger } = {}) => {
     throw new TypeError("logger must provide a log(info) function");
   }
 
-  const execute = (operation, inputType, context, action) => {
-    let result;
-    try {
-      result = action();
-    } catch (error) {
-      logger.log({
-        level: "error",
-        message: "Path operation failed",
-        operation,
-        inputType,
-        ...context,
-      });
-      throw error;
-    }
-
-    logger.log({
-      level: "debug",
-      message: "Path operation completed",
-      operation,
-      inputType,
-      ...context,
-      resultType: typeof result,
-    });
-    return result;
-  };
+  const execute = createOperationLogger(logger);
 
   return {
     getCurrentFilename: (metaOrDir) =>
