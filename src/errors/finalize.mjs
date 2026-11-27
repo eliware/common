@@ -1,13 +1,10 @@
 import attachFailure from "./failure.mjs";
+import createAbortListenerLifecycle from "./cleanup/abort-listener.mjs";
 
 function finalizeRegistration({ signal, log, registration, registrations, processObj }) {
   try {
-    if (signal && !registration.removed) {
-      if (typeof signal.addEventListener !== "function")
-        throw new TypeError("signal must provide addEventListener");
-      signal.addEventListener("abort", registration.removeHandlers, { once: true });
-      if (signal.aborted) registration.removeHandlers();
-    }
+    if (!registration.removed)
+      createAbortListenerLifecycle({ signal, abortListener: registration.removeHandlers }).attach();
     log.debug("Handler setup is complete");
   } catch (error) {
     let cleanupFailed = false;

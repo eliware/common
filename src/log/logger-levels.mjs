@@ -11,7 +11,7 @@ const patchLoggerLevels = (logger) => {
     get(target, property, receiver) {
       const original = Reflect.get(target, property, receiver);
       if (property === "child" && typeof original === "function") {
-        return (...args) => patchLoggerLevels(original.apply(target, args));
+        return createChildLoggerWrapper(original, target, patchLoggerLevels);
       }
       if (!levels.has(property) || typeof original !== "function") return original;
       return function (message, meta) {
@@ -34,3 +34,4 @@ const patchLoggerLevels = (logger) => {
 };
 
 export default patchLoggerLevels;
+import createChildLoggerWrapper from "./child-logger.mjs";

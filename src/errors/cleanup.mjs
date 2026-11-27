@@ -1,5 +1,5 @@
 import createHandlerRemoval from "./handler-removal.mjs";
-import removeAbortListener from "./cleanup/abort-listener.mjs";
+import createAbortListenerLifecycle from "./cleanup/abort-listener.mjs";
 import finalizeCleanup from "./cleanup/finalize.mjs";
 
 function createCleanup({
@@ -19,18 +19,23 @@ function createCleanup({
     handlers,
     detachedEvents,
   });
+  let abortListener;
   const removeHandlers = () => {
     if (registration.removed) return;
     registration.removed = true;
     try {
       removeHandlersFromProcess();
-      removeAbortListener({ signal, abortListener: removeHandlers });
+      abortListener.remove();
       finalizeCleanup({ registrations, processObj });
     } catch (error) {
       registration.removed = false;
       throw error;
     }
   };
+  abortListener = createAbortListenerLifecycle({
+    signal,
+    abortListener: removeHandlers,
+  });
   return { removeHandlers };
 }
 

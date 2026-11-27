@@ -1,16 +1,24 @@
 import { jest } from "@jest/globals";
-import removeAbortListener from "../../../src/errors/cleanup/abort-listener.mjs";
+import createAbortListenerLifecycle from "../../../src/errors/cleanup/abort-listener.mjs";
 
-test("removes the abort listener when the signal supports removal", () => {
-  const signal = { removeEventListener: jest.fn() };
+test("registers and removes the abort listener", () => {
+  const signal = { addEventListener: jest.fn(), removeEventListener: jest.fn(), aborted: false };
   const abortListener = jest.fn();
-  removeAbortListener({ signal, abortListener });
+  const lifecycle = createAbortListenerLifecycle({ signal, abortListener });
+  lifecycle.attach();
+  lifecycle.remove();
+  expect(signal.addEventListener).toHaveBeenCalledWith("abort", abortListener, { once: true });
   expect(signal.removeEventListener).toHaveBeenCalledWith("abort", abortListener);
 });
 
 test("skips removal when the signal or listener is absent", () => {
-  expect(() => removeAbortListener({ signal: undefined, abortListener: jest.fn() })).not.toThrow();
-  const signal = { removeEventListener: jest.fn() };
-  removeAbortListener({ signal, abortListener: undefined });
+  expect(() =>
+    createAbortListenerLifecycle({ signal: undefined, abortListener: jest.fn() }).attach(),
+  ).not.toThrow();
+  const signal = { addEventListener: jest.fn(), removeEventListener: jest.fn() };
+  const lifecycle = createAbortListenerLifecycle({ signal, abortListener: undefined });
+  lifecycle.attach();
+  lifecycle.remove();
+  expect(signal.addEventListener).not.toHaveBeenCalled();
   expect(signal.removeEventListener).not.toHaveBeenCalled();
 });
