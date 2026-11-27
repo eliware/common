@@ -5,7 +5,7 @@ directives:
     dos:
       - Listen for uncaught process errors, unhandled promise rejections, and warnings.
       - Preserve existing listeners on the process-like object.
-      - Accept a logger and process-like object for controlled use.
+      - Accept a logger and an event source with on, off, and listeners methods.
       - Return a registration that removes the handlers.
       - Remove registered handlers when the supplied AbortSignal aborts.
       - Report cleanup state through the removed property.

@@ -2,7 +2,7 @@ import { jest } from "@jest/globals";
 import installWithRollback from "../../../src/errors/setup/installation.mjs";
 
 test("marks the registration ready after handler installation", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const registration = { ready: false, removeHandlers: jest.fn() };
   const options = {
     processObj,

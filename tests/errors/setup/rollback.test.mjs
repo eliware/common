@@ -2,7 +2,7 @@ import { jest } from "@jest/globals";
 import rollbackRegistration from "../../../src/errors/setup/rollback.mjs";
 
 test("removes attached listeners and clears successful registrations", () => {
-  const processObj = { off: jest.fn() };
+  const processObj = { off: jest.fn(), listeners: jest.fn(() => []) };
   const registration = { ready: false };
   const registrations = new WeakMap([[processObj, registration]]);
   const handler = () => {};

@@ -11,6 +11,8 @@
 - Export library APIs directly from their source folders through the package entry point.
 - Update the Eliware test dependency to 15.2.0.
 - Remove process handlers when signal abort listener setup fails.
+- Require `off()` on signal process objects and remove listeners after setup errors.
+- Require error event sources to provide `on()`, `off()`, and `listeners()` for verified cleanup.
 
 ## 15.0.1 — 2026-10-26
 

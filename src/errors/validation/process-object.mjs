@@ -1,10 +1,11 @@
 function validateProcessObject(processObj) {
   if (typeof processObj.on !== "function")
     throw new TypeError("processObj must provide an on method");
-  const remove = typeof processObj.off === "function" ? "off" : "removeListener";
-  if (typeof processObj[remove] !== "function")
-    throw new TypeError("processObj must provide an off or removeListener method");
-  return remove;
+  if (typeof processObj.off !== "function")
+    throw new TypeError("processObj must provide an off method");
+  if (typeof processObj.listeners !== "function")
+    throw new TypeError("processObj must provide a listeners method");
+  return "off";
 }
 
 export default validateProcessObject;

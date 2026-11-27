@@ -31,7 +31,7 @@ The function rejects unsupported values with an error.
 
 ## Process-like objects
 
-Pass an object with `on()` and at least one of `off()` or `removeListener()`.
+Pass an object with `on()`, `off()`, and `listeners()` methods.
 The object can also provide `once()` and `listeners()`.
 Use this option for tests or a controlled event source.
 

@@ -3,7 +3,7 @@ import installHandlers from "../../src/errors/setup.mjs";
 import registerHandlers from "../../src/errors/registration.mjs";
 
 function makeOptions(overrides = {}) {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const registration = { ready: false, removeHandlers: jest.fn() };
   return {
     processObj,
@@ -33,7 +33,7 @@ test("adds handlers and marks setup complete", () => {
 
 test("rejects an event when the process object returns false", () => {
   const options = makeOptions({
-    processObj: { on: jest.fn(() => false), off: jest.fn() },
+    processObj: { on: jest.fn(() => false), off: jest.fn(), listeners: jest.fn(() => []) },
     registrations: new WeakMap(),
   });
   expect(() => installHandlers(options)).toThrow("processObj rejected listener for warning");
@@ -48,6 +48,7 @@ test("reads pending cleanup state after synchronous setup", () => {
       cleanupPending = true;
     }),
     off: jest.fn(),
+    listeners: jest.fn(() => []),
   };
   const options = makeOptions({
     processObj,
@@ -76,6 +77,7 @@ test("preserves existing listeners when event setup fails", () => {
         throw setupError;
       }),
       off: jest.fn((event, handler) => listeners.delete(handler)),
+      listeners: jest.fn(() => [...listeners]),
     },
   });
   options.registrations = new WeakMap([[options.processObj, options.registration]]);
@@ -94,6 +96,7 @@ test("removes a listener when the process method attaches it and then throws", (
       throw setupError;
     }),
     off: jest.fn((event, handler) => listeners.delete(handler)),
+    listeners: jest.fn(() => [...listeners]),
   };
   const options = makeOptions({ processObj, registrations: new WeakMap() });
   expect(() => installHandlers(options)).toThrow(setupError);

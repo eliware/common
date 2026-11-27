@@ -4,7 +4,7 @@ import registerHandlers from "../../src/errors/registration.mjs";
 const log = () => ({ debug: jest.fn(), error: jest.fn(), warn: jest.fn() });
 
 test("registers default handlers", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const logger = log();
   const registration = registerHandlers({ processObj, log: logger });
   expect(processObj.on.mock.calls.map(([event]) => event)).toEqual([
@@ -25,7 +25,7 @@ test("uses process and logger defaults when options omit them", () => {
 });
 
 test("validates later options before returning an active registration", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const registration = registerHandlers({ processObj, log: log(), events: ["warning"] });
   expect(() => registerHandlers({ processObj, log: log(), events: ["invalid"] })).toThrow(
     RangeError,
@@ -48,9 +48,9 @@ test("rejects invalid registration events and process objects", () => {
   const logInstance = log();
   expect(() => registerHandlers({ processObj: {}, log: logInstance })).toThrow("on method");
   expect(() => registerHandlers({ processObj: { on: jest.fn() }, log: logInstance })).toThrow(
-    "off or removeListener",
+    "off method",
   );
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   expect(() => registerHandlers({ processObj, log: logInstance, events: [] })).toThrow(
     "at least one",
   );
@@ -66,7 +66,7 @@ test("rejects invalid registration events and process objects", () => {
 });
 
 test("rejects malformed loggers during registration", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   expect(() => registerHandlers({ processObj, log: {} })).toThrow(
     "logger must provide the error method",
   );
@@ -79,7 +79,7 @@ test("rejects malformed loggers during registration", () => {
 });
 
 test("falls back to removable on listeners and removes all after every event fires", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const registration = registerHandlers({
     processObj,
     log: log(),
@@ -98,7 +98,7 @@ test("falls back to removable on listeners and removes all after every event fir
 });
 
 test("removes listeners when abort fires as the signal listener is added", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const signal = {
     aborted: false,
     addEventListener: jest.fn((event, listener) => listener()),
@@ -111,7 +111,7 @@ test("removes listeners when abort fires as the signal listener is added", () =>
 });
 
 test("removes selected handlers when AbortSignal aborts", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const controller = new AbortController();
   const registration = registerHandlers({
     processObj,
@@ -129,7 +129,7 @@ test("removes selected handlers when AbortSignal aborts", () => {
 test("removes handlers immediately when AbortSignal is already aborted", () => {
   const controller = new AbortController();
   controller.abort();
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const registration = registerHandlers({
     processObj,
     log: log(),
@@ -147,6 +147,7 @@ test("keeps failed one-shot cleanup retryable through its registration", () => {
     off: jest.fn().mockImplementationOnce(() => {
       throw cleanupError;
     }),
+    listeners: jest.fn(() => []),
   };
   const registration = registerHandlers({
     processObj,

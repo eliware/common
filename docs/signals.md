@@ -19,7 +19,7 @@ The root package and `@eliware/common/signals` subpath export this API.
 
 | Option         | Default                       | Purpose                                                  |
 | -------------- | ----------------------------- | -------------------------------------------------------- |
-| `processObj`   | Node.js `process`             | Supply a process-like event source.                      |
+| `processObj`   | Node.js `process`             | Supply an event source with `on()` and `off()` methods.  |
 | `log`          | Package `log`                 | Supply a logger with `debug`, `warn`, and `error`.       |
 | `signals`      | `SIGTERM`, `SIGINT`, `SIGHUP` | Select signal names.                                     |
 | `shutdownHook` | None                          | Add synchronous or asynchronous cleanup.                 |
@@ -30,6 +30,7 @@ The root package and `@eliware/common/signals` subpath export this API.
 Pass an empty `signals` array to disable signal listeners.
 The package also registers `beforeExit` cleanup.
 It removes duplicate signal names while keeping their first order.
+If listener setup fails, the package removes any listeners from that setup.
 
 ## Cleanup order
 

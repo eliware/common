@@ -36,6 +36,7 @@ test("propagates synchronous one-shot logger failures during setup", () => {
     on: jest.fn(),
     once: jest.fn((event, handler) => handler()),
     off: jest.fn(),
+    listeners: jest.fn(() => []),
   };
   const log = {
     error: jest.fn(() => {
@@ -58,6 +59,7 @@ test("cleans up every listener after synchronous multi-event one-shot setup", ()
       handler();
     }),
     off: jest.fn((event) => listeners.delete(event)),
+    listeners: jest.fn(() => []),
   };
   const registration = registerHandlers({
     processObj,
@@ -76,6 +78,7 @@ test("skips signal setup after synchronous one-shot cleanup", () => {
     on: jest.fn(),
     once: jest.fn((event, handler) => handler()),
     off: jest.fn(),
+    listeners: jest.fn(() => []),
   };
   const signal = { aborted: false, addEventListener: jest.fn(), removeEventListener: jest.fn() };
   registerHandlers({
@@ -93,6 +96,7 @@ test("logs setup after synchronous one-shot cleanup", () => {
     on: jest.fn(),
     once: jest.fn((event, handler) => handler()),
     off: jest.fn(),
+    listeners: jest.fn(() => []),
   };
   const log = { error: jest.fn(), warn: jest.fn(), debug: jest.fn() };
   registerHandlers({ processObj, log, once: true, events: ["warning"] });
@@ -100,7 +104,7 @@ test("logs setup after synchronous one-shot cleanup", () => {
 });
 
 test("ignores stale callbacks after explicit cleanup", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const log = { error: jest.fn(), warn: jest.fn(), debug: jest.fn() };
   const registration = registerHandlers({ processObj, log, events: ["warning"] });
   const handler = processObj.on.mock.calls[0][1];

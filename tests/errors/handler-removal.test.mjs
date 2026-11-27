@@ -3,7 +3,7 @@ import createHandlerRemoval from "../../src/errors/handler-removal.mjs";
 
 test("removes selected handlers and skips handlers that already detached", () => {
   const handler = jest.fn();
-  const processObj = { off: jest.fn() };
+  const processObj = { off: jest.fn(), listeners: jest.fn(() => []) };
   const removeHandlers = createHandlerRemoval({
     processObj,
     remove: "off",
@@ -24,6 +24,7 @@ test("retries failed removals and skips successful removals", () => {
       .mockImplementationOnce(() => {
         throw Error("remove");
       }),
+    listeners: jest.fn(() => []),
   };
   const removeHandlers = createHandlerRemoval({
     processObj,
@@ -38,7 +39,10 @@ test("retries failed removals and skips successful removals", () => {
 });
 
 test("retries removals that return false", () => {
-  const processObj = { off: jest.fn().mockReturnValueOnce(false) };
+  const processObj = {
+    off: jest.fn().mockReturnValueOnce(false),
+    listeners: jest.fn(() => []),
+  };
   const removeHandlers = createHandlerRemoval({
     processObj,
     remove: "off",
@@ -56,6 +60,7 @@ test("retries removals that throw undefined", () => {
     off: jest.fn().mockImplementationOnce(() => {
       throw undefined;
     }),
+    listeners: jest.fn(() => []),
   };
   const removeHandlers = createHandlerRemoval({
     processObj,
@@ -86,6 +91,7 @@ test("throws the first error after it attempts every removal", () => {
       .mockImplementationOnce(() => {
         throw Error("second");
       }),
+    listeners: jest.fn(() => []),
   };
   const removeHandlers = createHandlerRemoval({
     processObj,

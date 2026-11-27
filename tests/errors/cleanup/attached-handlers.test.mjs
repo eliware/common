@@ -3,7 +3,7 @@ import removeAttachedHandlers from "../../../src/errors/cleanup/attached-handler
 
 test("skips selected handlers and records removed events", () => {
   const handler = jest.fn();
-  const processObj = { off: jest.fn() };
+  const processObj = { off: jest.fn(), listeners: jest.fn(() => []) };
   const removedEvents = new Set();
   const result = removeAttachedHandlers({
     processObj,

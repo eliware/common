@@ -8,7 +8,7 @@ test("exposes the same named and default public API", () => {
   expect(registerHandlers).toBe(namedRegisterHandlers);
   expect(defaultEvents).toEqual(["uncaughtException", "unhandledRejection", "warning"]);
   expect(Object.isFrozen(defaultEvents)).toBe(true);
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const registration = registerHandlers({
     processObj,
     log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },
@@ -18,7 +18,7 @@ test("exposes the same named and default public API", () => {
 });
 
 test("preserves existing listeners while registering and cleaning up its own", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const registration = registerHandlers({
     processObj,
     log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },

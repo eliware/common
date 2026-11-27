@@ -15,7 +15,7 @@ test("logs each supported event through its matching method", () => {
 });
 
 test("routes warning and rejection events to the logger", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const log = { debug: jest.fn(), error: jest.fn(), warn: jest.fn() };
   registerHandlers({ processObj, log, events: ["warning", "unhandledRejection"] });
   const handlers = Object.fromEntries(
@@ -28,7 +28,7 @@ test("routes warning and rejection events to the logger", () => {
 });
 
 test("propagates logger failures from warning and rejection callbacks", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const log = {
     error: jest.fn(() => {
       throw Error("rejection log");
@@ -48,7 +48,7 @@ test("propagates logger failures from warning and rejection callbacks", () => {
 });
 
 test("logs uncaught exceptions", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const log = { debug: jest.fn(), error: jest.fn(), warn: jest.fn() };
   registerHandlers({ processObj, log, events: ["uncaughtException"] });
   const error = Error("boom");
@@ -59,7 +59,7 @@ test("logs uncaught exceptions", () => {
 });
 
 test("uses a stable fallback for unusual Error constructors", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const log = { debug: jest.fn(), error: jest.fn(), warn: jest.fn() };
   registerHandlers({ processObj, log, events: ["uncaughtException"] });
   const error = Object.create(Error.prototype);

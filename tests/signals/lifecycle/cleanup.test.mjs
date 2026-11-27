@@ -48,16 +48,16 @@ test("does not run hooks through a removed API", async () => {
   expect(hook).not.toHaveBeenCalled();
 });
 
-test("allows re-registration after cleanup without off", () => {
-  const processObj = { on: jest.fn() };
+test("allows re-registration after cleanup", () => {
+  const processObj = { on: jest.fn(), off: jest.fn() };
   const first = registerSignals({ processObj, log: makeLog(), signals: [] });
   expect(() => first.removeHandlers()).not.toThrow();
   const second = registerSignals({ processObj, log: makeLog(), signals: [] });
   expect(second).not.toBe(first);
 });
 
-test("supports process objects without exit or off", async () => {
-  const processObj = { on: jest.fn() };
+test("supports process objects without exit", async () => {
+  const processObj = { on: jest.fn(), off: jest.fn() };
   const registration = registerSignals({ processObj, log: makeLog(), signals: [] });
   await registration.shutdown("SIGTERM");
   registration.removeHandlers();

@@ -19,7 +19,11 @@ test("retains setup cleanup failures as secondary diagnostics", () => {
   };
   let error;
   try {
-    registerHandlers({ processObj: { on: jest.fn(), off: jest.fn() }, log: logger, signal });
+    registerHandlers({
+      processObj: { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) },
+      log: logger,
+      signal,
+    });
   } catch (caught) {
     error = caught;
   }
@@ -28,7 +32,12 @@ test("retains setup cleanup failures as secondary diagnostics", () => {
 });
 
 test("is idempotent and supports once listeners", () => {
-  const processObj = { on: jest.fn(), once: jest.fn(), off: jest.fn() };
+  const processObj = {
+    on: jest.fn(),
+    once: jest.fn(),
+    off: jest.fn(),
+    listeners: jest.fn(() => []),
+  };
   const first = registerHandlers({
     processObj,
     log: log(),
@@ -47,7 +56,7 @@ test("is idempotent and supports once listeners", () => {
 });
 
 test("rejects reentrant registration while setup is incomplete", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   processObj.on.mockImplementationOnce(() => registerHandlers({ processObj, log: log() }));
   expect(() => registerHandlers({ processObj, log: log(), events: ["warning"] })).toThrow(
     "registration setup is incomplete",
@@ -63,6 +72,7 @@ test("rolls back partial registration and logger failure", () => {
         throw Error("add");
       }),
     off: jest.fn(),
+    listeners: jest.fn(() => []),
   };
   expect(() => registerHandlers({ processObj, log: log() })).toThrow("add");
   const logger = {
@@ -73,7 +83,7 @@ test("rolls back partial registration and logger failure", () => {
   };
   expect(() =>
     registerHandlers({
-      processObj: { on: jest.fn(), off: jest.fn() },
+      processObj: { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) },
       log: logger,
       events: ["warning"],
     }),
@@ -91,6 +101,7 @@ test("preserves failed rollback state and avoids orphan handlers", () => {
     off: jest.fn(() => {
       throw Error("remove");
     }),
+    listeners: jest.fn(() => []),
   };
   expect(() => registerHandlers({ processObj, log: log() })).toThrow("add");
   expect(processObj.off).toHaveBeenCalledTimes(2);
@@ -113,6 +124,7 @@ test("exposes a recovery handle when rollback fails", () => {
         throw Error("remove");
       })
       .mockImplementation(() => {}),
+    listeners: jest.fn(() => []),
   };
   let error;
   try {
@@ -128,7 +140,7 @@ test("exposes a recovery handle when rollback fails", () => {
 });
 
 test("rejects invalid signal setup before attaching process handlers", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   expect(() => registerHandlers({ processObj, log: log(), signal: {} })).toThrow(
     "signal must provide addEventListener",
   );
@@ -142,6 +154,7 @@ test("preserves logger failures when rollback also fails", () => {
     off: jest.fn(() => {
       throw Error("remove");
     }),
+    listeners: jest.fn(() => []),
   };
   const logger = {
     ...log(),

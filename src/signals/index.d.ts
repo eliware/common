@@ -1,7 +1,7 @@
 export type NodeSignal = "SIGTERM" | "SIGINT" | "SIGHUP" | (string & {});
 export interface ProcessLike {
   on(event: string, listener: (...args: any[]) => void): unknown;
-  off?(event: string, listener: (...args: any[]) => void): unknown;
+  off(event: string, listener: (...args: any[]) => void): unknown;
   exit?(code?: number): unknown;
 }
 export interface SignalsLogger {

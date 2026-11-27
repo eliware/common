@@ -4,7 +4,7 @@ import registerHandlers from "../../src/errors/registration.mjs";
 
 test("removes handlers, detaches the abort listener, and clears the registry", () => {
   const handler = jest.fn();
-  const processObj = { off: jest.fn() };
+  const processObj = { off: jest.fn(), listeners: jest.fn(() => []) };
   const registration = { removed: false };
   const registrations = new WeakMap([[processObj, registration]]);
   const signal = { removeEventListener: jest.fn() };
@@ -27,7 +27,7 @@ test("removes handlers, detaches the abort listener, and clears the registry", (
 
 test("removes abort listeners and attempts every removal", () => {
   const controller = new AbortController();
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const remove = jest.spyOn(controller.signal, "removeEventListener");
   const registration = registerHandlers({
     processObj,
@@ -41,6 +41,7 @@ test("removes abort listeners and attempts every removal", () => {
     off: jest.fn().mockImplementationOnce(() => {
       throw Error("remove");
     }),
+    listeners: jest.fn(() => []),
   };
   const failed = registerHandlers({
     processObj: failing,
@@ -58,6 +59,7 @@ test("keeps cleanup retryable when a process removal throws undefined", () => {
     off: jest.fn().mockImplementationOnce(() => {
       throw undefined;
     }),
+    listeners: jest.fn(() => []),
   };
   const registration = registerHandlers({
     processObj,
@@ -79,7 +81,11 @@ test("keeps cleanup retryable when a process removal throws undefined", () => {
 });
 
 test("keeps cleanup retryable when a process removal returns false", () => {
-  const processObj = { on: jest.fn(), off: jest.fn().mockReturnValueOnce(false) };
+  const processObj = {
+    on: jest.fn(),
+    off: jest.fn().mockReturnValueOnce(false),
+    listeners: jest.fn(() => []),
+  };
   const registration = registerHandlers({
     processObj,
     log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },
@@ -100,7 +106,7 @@ test("reports abort-listener removal failures after handler cleanup", () => {
       throw Error("abort remove");
     }),
   };
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const registration = registerHandlers({
     processObj,
     log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },
@@ -122,7 +128,7 @@ test("retries abort-listener removal after handler cleanup succeeds", () => {
       })
       .mockImplementation(() => {}),
   };
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const registration = registerHandlers({
     processObj,
     log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },
@@ -140,7 +146,7 @@ test("retries abort-listener removal after handler cleanup succeeds", () => {
 });
 
 test("ignores repeated cleanup calls", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const registration = registerHandlers({
     processObj,
     log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },

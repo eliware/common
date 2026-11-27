@@ -3,7 +3,7 @@ import installHandlers from "../../../src/signals/lifecycle/handlers.mjs";
 import registerSignals from "../../../src/signals/index.mjs";
 
 test("installs signal and beforeExit handlers", () => {
-  const processObj = { on: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn() };
   const shutdown = jest.fn();
   const onBeforeExit = jest.fn();
   const result = installHandlers({ processObj, signals: ["SIGTERM"], shutdown, onBeforeExit });
@@ -19,6 +19,7 @@ test("does not run stale handlers after cleanup without off", () => {
       listeners.push(listener);
       installed.set(event, listeners);
     }),
+    off: jest.fn(),
   };
   const log = { debug: jest.fn(), warn: jest.fn(), error: jest.fn() };
   const oldHook = jest.fn();
@@ -44,4 +45,47 @@ test("does not run stale handlers after cleanup without off", () => {
 
   expect(oldHook).not.toHaveBeenCalled();
   expect(newHook).toHaveBeenCalledTimes(1);
+});
+
+test("removes attempted and installed listeners when setup fails", () => {
+  const processObj = {
+    on: jest
+      .fn()
+      .mockImplementationOnce(() => {})
+      .mockImplementationOnce(() => {
+        throw new Error("listener setup failed");
+      }),
+    off: jest.fn(),
+  };
+
+  expect(() =>
+    installHandlers({
+      processObj,
+      signals: ["SIGTERM"],
+      shutdown: jest.fn(),
+      onBeforeExit: jest.fn(),
+    }),
+  ).toThrow("listener setup failed");
+  expect(processObj.off).toHaveBeenCalledWith("SIGTERM", expect.any(Function));
+  expect(processObj.off).toHaveBeenCalledWith("beforeExit", expect.any(Function));
+});
+
+test("removes attempted listeners when the first setup call fails", () => {
+  const processObj = {
+    on: jest.fn(() => {
+      throw new Error("listener setup failed");
+    }),
+    off: jest.fn(),
+  };
+
+  expect(() =>
+    installHandlers({
+      processObj,
+      signals: ["SIGTERM"],
+      shutdown: jest.fn(),
+      onBeforeExit: jest.fn(),
+    }),
+  ).toThrow("listener setup failed");
+  expect(processObj.off).toHaveBeenCalledTimes(1);
+  expect(processObj.off).not.toHaveBeenCalledWith("beforeExit", expect.any(Function));
 });

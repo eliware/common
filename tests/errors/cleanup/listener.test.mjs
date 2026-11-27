@@ -3,7 +3,7 @@ import removeProcessListener from "../../../src/errors/cleanup/listener.mjs";
 
 test("removes the selected process listener", () => {
   const handler = jest.fn();
-  const processObj = { off: jest.fn() };
+  const processObj = { off: jest.fn(), listeners: jest.fn(() => []) };
 
   removeProcessListener({ processObj, remove: "off", event: "warning", handler });
 
