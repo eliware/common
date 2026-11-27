@@ -35,6 +35,7 @@ test("retries failed removals and skips successful removals", () => {
       .mockReturnValueOnce([])
       .mockReturnValueOnce([uncaughtException])
       .mockReturnValueOnce([uncaughtException])
+      .mockReturnValueOnce([uncaughtException])
       .mockReturnValueOnce([]),
   };
   const removeHandlers = createHandlerRemoval({
@@ -55,6 +56,7 @@ test("retries removals that return false", () => {
     off: jest.fn().mockReturnValueOnce(false),
     listeners: jest
       .fn()
+      .mockReturnValueOnce([handler])
       .mockReturnValueOnce([handler])
       .mockReturnValueOnce([handler])
       .mockReturnValueOnce([]),
@@ -81,6 +83,7 @@ test("retries removals that throw undefined", () => {
       .fn()
       .mockReturnValueOnce([handler])
       .mockReturnValueOnce([handler])
+      .mockReturnValueOnce([handler])
       .mockReturnValueOnce([]),
   };
   const removeHandlers = createHandlerRemoval({
@@ -100,6 +103,28 @@ test("retries removals that throw undefined", () => {
   expect(didThrow).toBe(true);
   removeHandlers();
   expect(processObj.off).toHaveBeenCalledTimes(2);
+});
+
+test("retries cleanup after removal detaches a listener and then throws", () => {
+  const handler = jest.fn();
+  let attached = true;
+  const processObj = {
+    off: jest.fn(() => {
+      attached = false;
+      throw Error("remove after detach");
+    }),
+    listeners: jest.fn(() => (attached ? [handler] : [])),
+  };
+  const removeHandlers = createHandlerRemoval({
+    processObj,
+    remove: "off",
+    selected: ["warning"],
+    handlers: { warning: handler },
+    detachedEvents: new Set(),
+  });
+  expect(removeHandlers).toThrow("remove after detach");
+  expect(() => removeHandlers()).not.toThrow();
+  expect(processObj.off).toHaveBeenCalledTimes(1);
 });
 
 test("throws the first error after it attempts every removal", () => {

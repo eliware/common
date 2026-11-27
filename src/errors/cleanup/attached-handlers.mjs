@@ -9,7 +9,13 @@ function removeAttachedHandlers({ processObj, remove, events, handlers, shouldSk
       continue;
     }
     try {
-      removeProcessListener({ processObj, remove, event, handler: handlers[event] });
+      removeProcessListener({
+        processObj,
+        remove,
+        event,
+        handler: handlers[event],
+        markDetached: () => markRemoved(event),
+      });
       markRemoved(event);
     } catch (error) {
       if (!hasRemovalError) {
