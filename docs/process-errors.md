@@ -44,6 +44,8 @@ Pass an `AbortSignal` on the first call when automatic cleanup is required.
 Call `removeHandlers()` to remove the registered listeners.
 The read-only `ready` property is true after handler setup ends.
 The read-only `removed` property reports cleanup state.
+The `removed` property stays false until cleanup removes every handler and abort listener.
+If cleanup fails, call `removeHandlers()` again after the failing source can remove listeners.
 If removal fails, the function throws and lets a later call retry failed cleanup.
 
 The function returns logger and listener failures to the caller.

@@ -57,6 +57,8 @@ Keep lifecycle options the same across repeated calls.
 Remove the active registration before you use different lifecycle options.
 
 The registration provides `shutdown(label?)`, `getShuttingDown()`, `removeHandlers()`, and read-only `removed` members.
+The `removed` property stays false until cleanup removes every listener.
+If cleanup fails, call `removeHandlers()` again after the failing source can remove listeners.
 Set `exit: false` when the application controls process exit.
 
 ## TypeScript

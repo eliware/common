@@ -3,7 +3,7 @@ import redactJwtAtBoundary, {
 } from "../../../../src/redact/text/boundary/jwt.mjs";
 
 test("replaces a JWT that crosses the output boundary", () => {
-  expect(redactJwtAtBoundary("prefix eyJabcde.payload.signature", 13)).toEqual({
+  expect(redactJwtAtBoundary("prefix eyJabcde.payload.signature", 13, true)).toEqual({
     output: `prefix ${boundedJwtMarker}`,
     redacted: true,
   });
@@ -12,6 +12,34 @@ test("replaces a JWT that crosses the output boundary", () => {
 test("leaves JWTs outside the output boundary unchanged", () => {
   expect(redactJwtAtBoundary("prefix eyJabcde.payload.signature", 3)).toEqual({
     output: "prefix eyJabcde.payload.signature",
+    redacted: false,
+  });
+});
+
+test("does not treat a one-segment JWT prefix as a boundary token", () => {
+  expect(redactJwtAtBoundary("prefix eyJabcde", 13, true)).toEqual({
+    output: "prefix eyJabcde",
+    redacted: false,
+  });
+});
+
+test("leaves a non-crossing partial JWT unchanged", () => {
+  expect(redactJwtAtBoundary("prefix eyJabcde.payload", 30)).toEqual({
+    output: "prefix eyJabcde.payload",
+    redacted: false,
+  });
+});
+
+test("leaves a partial JWT that starts after the boundary unchanged", () => {
+  expect(redactJwtAtBoundary("prefix eyJabcde.payload", 7, true)).toEqual({
+    output: "prefix eyJabcde.payload",
+    redacted: false,
+  });
+});
+
+test("leaves a partial JWT unchanged when scanning continues after it", () => {
+  expect(redactJwtAtBoundary("prefix eyJabcde.payload suffix", 20, true)).toEqual({
+    output: "prefix eyJabcde.payload suffix",
     redacted: false,
   });
 });

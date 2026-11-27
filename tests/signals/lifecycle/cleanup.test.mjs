@@ -73,6 +73,25 @@ test("keeps the first cleanup error when multiple removals fail", () => {
 const makeProcess = () => ({ on: jest.fn(), off: jest.fn(), exit: jest.fn() });
 const makeLog = () => ({ debug: jest.fn(), warn: jest.fn(), error: jest.fn() });
 
+test("keeps remaining handlers inactive when cleanup fails", () => {
+  const processObj = makeProcess();
+  processObj.off.mockImplementationOnce(() => {
+    throw Error("listener removal failed");
+  });
+  const registration = registerSignals({
+    processObj,
+    log: makeLog(),
+    signals: ["SIGTERM"],
+  });
+  const signalHandler = processObj.on.mock.calls.find(([event]) => event === "SIGTERM")[1];
+
+  expect(() => registration.removeHandlers()).toThrow("listener removal failed");
+  signalHandler();
+
+  expect(processObj.exit).not.toHaveBeenCalled();
+  expect(registration.removed).toBe(false);
+});
+
 test("supports cleanup and shutdown without process exit", async () => {
   const processObj = makeProcess();
   const log = makeLog();
