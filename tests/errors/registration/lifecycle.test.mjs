@@ -4,6 +4,12 @@ import createProcessEventSource from "../../../test-fixtures/process-event-sourc
 
 const log = () => ({ debug: jest.fn(), error: jest.fn(), warn: jest.fn() });
 
+test("uses process and logger defaults when options omit them", () => {
+  const registration = registerHandlers();
+  expect(registration.removeHandlers).toEqual(expect.any(Function));
+  registration.removeHandlers();
+});
+
 test("registers default handlers", () => {
   const processObj = createProcessEventSource();
   const logger = log();

@@ -1,3 +1,5 @@
+import clearRegistration from "./registration.mjs";
+
 function removeProcessHandlers({
   processObj,
   listeners,
@@ -20,7 +22,7 @@ function removeProcessHandlers({
     removalError ??= error;
   }
   if (removalError) throw removalError;
-  deleteRegistration(processObj);
+  clearRegistration(processObj, deleteRegistration);
 }
 
 export default removeProcessHandlers;

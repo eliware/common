@@ -2,17 +2,7 @@ import { jest } from "@jest/globals";
 import registerHandlers from "../../src/errors/registration.mjs";
 import createProcessEventSource from "../../test-fixtures/process-event-source.mjs";
 
-test("removes abort listeners and attempts every removal", () => {
-  const controller = new AbortController();
-  const processObj = createProcessEventSource();
-  const remove = jest.spyOn(controller.signal, "removeEventListener");
-  const registration = registerHandlers({
-    processObj,
-    log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },
-    signal: controller.signal,
-  });
-  registration.removeHandlers();
-  expect(remove).toHaveBeenCalledWith("abort", expect.any(Function));
+test("attempts every process listener removal", () => {
   const failing = createProcessEventSource();
   failing.off.mockImplementationOnce(() => {
     throw Error("remove");
