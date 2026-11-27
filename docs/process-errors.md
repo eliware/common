@@ -17,28 +17,34 @@ The root package and `@eliware/common/errors` subpath export this API.
 
 ## Options
 
-| Option       | Default           | Purpose                                                       |
-| ------------ | ----------------- | ------------------------------------------------------------- |
-| `processObj` | Node.js `process` | Supply an event source for controlled use.                    |
-| `log`        | Package `log`     | Supply a logger with `error`, `warn`, and `debug`.            |
-| `events`     | `defaultEvents`   | Select supported process events.                              |
-| `once`       | `false`           | Remove the registration after each selected event fires once. |
-| `signal`     | None              | Remove handlers when an `AbortSignal` aborts.                 |
+| Option       | Default           | Purpose                                                         |
+| ------------ | ----------------- | --------------------------------------------------------------- |
+| `processObj` | Node.js `process` | Supply an event source for controlled use.                      |
+| `log`        | Package `log`     | Supply a logger with `error`, `warn`, and `debug`.              |
+| `events`     | `defaultEvents`   | Select supported process events.                                |
+| `once`       | `false`           | Process each selected event one time, then remove all handlers. |
+| `signal`     | None              | Remove handlers when an `AbortSignal` aborts.                   |
 
 `defaultEvents` contains `uncaughtException`, `unhandledRejection`, and `warning`.
 The `events` option must be a non-empty array of supported names.
 The function rejects unsupported values with an error.
 
+Warnings use the logger's `warn()` method.
+Unhandled rejections and uncaught exceptions use `error()`.
+The handlers log value types and fixed error labels without forwarding raw event values.
+
 ## Process-like objects
 
 Pass an object with `on()`, `off()`, and `listeners()` methods.
-The object can also provide `once()` and `listeners()`.
+The `once()` method is optional.
+When `once` is true, the package uses `once()` when the object provides it.
+If it lacks `once()`, the package uses `on()` and ignores later calls for events that fired.
 Use this option for tests or a controlled event source.
 
 ## Registration and cleanup
 
 Each process object can have one active registration.
-Repeated calls return the active registration and ignore new options.
+Repeated calls return that registration and ignore new options.
 Pass an `AbortSignal` with `addEventListener()` and `removeEventListener()` when automatic cleanup is required.
 
 Call `removeHandlers()` to remove the registered listeners.

@@ -29,6 +29,7 @@
 - Limit configured literal secrets to 100 values and 10,000 total characters.
 - Require error handler abort signals to support listener removal.
 - Require Signals process objects to expose `listeners()` and verify that `off()` removes each handler.
+- Clarify API guides, event source contracts, and package publication details.
 
 ## 15.0.1 — 2026-10-26
 

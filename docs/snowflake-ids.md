@@ -26,6 +26,7 @@ The root package and `@eliware/common/snowflake` subpath export this API.
 | `logger`    | None               | Record safe generator events.                  |
 
 Pass a safe integer or `bigint` for the epoch and identity values.
+The `now` function must return Unix milliseconds as a safe integer or `bigint`.
 Set an epoch from zero through `(1n << 42n) - 1n`.
 Give every active generator a unique worker and process pair.
 The default process value can repeat across hosts.

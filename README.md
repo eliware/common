@@ -23,16 +23,15 @@ A shared ESM compatibility package for Eliware filesystem, path, logging, error,
 
 ## Features
 
-Eliware maintains this shared package for common Node.js APIs.
-It re-exports filesystem, path, logger, error, signal, redaction, and Snowflake APIs.
+This package provides filesystem, redaction, logging, path, process error, signal, and Snowflake ID APIs.
 
 ## Requirements
 
-Use Node.js 26 or later.
+Use Node.js 26 or later and a project that supports native ECMAScript modules.
 
 ## Setup
 
-Install the package.
+Install the package with npm.
 
 ```text
 npm install @eliware/common
@@ -40,35 +39,36 @@ npm install @eliware/common
 
 ## Usage
 
-Read the [user docs](docs/README.md) and [release notes](RELEASE_NOTES.md).
+Import APIs from `@eliware/common` or one of its focused subpaths. Read the [user documentation](docs/README.md) to find an API and learn its behavior.
+Read the [release notes](RELEASE_NOTES.md) for version changes.
 
 ## Development
 
-Read the [specifications index](specs/README.md) before you change files.
+Read [repository requirements](specs/README.md) before changing maintained files.
 
 ## Testing
 
-Run `npm test` to check the repository.
+Run `npm test` to validate the package, tests, types, and published contents.
 
 ## Troubleshooting
 
-Read the [troubleshooting guide](docs/troubleshooting.md).
+Use the [troubleshooting guide](docs/troubleshooting.md) to resolve common import, type, API, and runtime issues.
 
 ## Security
 
-Read the [redaction and safe serialization guide](docs/redaction.md) before you use sensitive data.
+Read the [redaction guide](docs/redaction.md) before logging data that may contain secrets.
 
 ## API
 
-Read the [API reference](docs/api.md).
+Read the [API reference](docs/api.md) for exports and the [usage guide](docs/usage.md) for examples.
 
 ## Packaging
 
-Read the [package guide](docs/package.md).
+Read the [package guide](docs/package.md) for public entry points, included files, migration notes, and publication details.
 
 ## Examples
 
-Read the [examples index](examples/README.md).
+Browse the [examples index](examples/README.md) for runnable native ESM examples.
 
 ## Support
 

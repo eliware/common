@@ -2,19 +2,19 @@
 
 ## Project
 
-See `README.md` for the repository purpose, owner, scope, and boundaries.
+Eliware maintains `@eliware/common`, a shared native ESM package for Node.js utilities.
 
 ## Scope and boundaries
 
-Keep repository requirements in `specs/directives.yaml`.
+Keep repository requirements in `specs/directives.yaml` and library behavior in the matching specifications under `specs/`.
 
 ## Layout
 
-Use `README.md` and `specs/README.md` to find maintained files.
+Use `README.md`, `docs/README.md`, and `specs/README.md` to find maintained files.
 
 ## Development
 
-Give each source and test module one cohesive purpose.
+Keep each source and test module focused on one responsibility. Keep public documentation aligned with maintained behavior.
 
 ## Validation
 
@@ -22,8 +22,10 @@ Use Node.js 26 or later and native ESM for maintained JavaScript modules.
 Run `npm test` for aggregate validation.
 Run `npm run lint` for lint checks.
 Run `npm run audit` for dependency checks.
+
 Run `npm run format` to format files.
 Run `npm run format:check` to check formatting.
+Run `npm run typecheck` to check TypeScript declarations.
 
 ## Security
 
@@ -45,4 +47,4 @@ Run the full `npm test` suite for final validation before a commit, milestone, o
 ## npm publication
 
 Run `npm run pack` to check package contents.
-Publish only after approved release steps.
+Follow Operations release procedures before publication.
