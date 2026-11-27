@@ -1,4 +1,4 @@
-import applyConfiguredTextRedactions from "./apply/configured-text-redactions.mjs";
+import applyConfiguredTextRedactions from "./apply/configured/text-redactions.mjs";
 import processBoundaryRedaction from "./boundary/process.mjs";
 import builtInRules from "./rules/built-in.mjs";
 

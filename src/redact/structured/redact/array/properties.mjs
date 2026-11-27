@@ -1,28 +1,30 @@
 import isArrayIndexName from "./index-name.mjs";
+import attemptArrayOperation from "./attempt.mjs";
 
 function redactArrayProperties(value, output, policy, limits, retainedEntries, redactChild) {
   let truncated = false;
   const properties = [];
-  let keys;
-
-  try {
-    keys = Reflect.ownKeys(value);
-  } catch {
-    return { truncated: true };
-  }
+  const keyResult = attemptArrayOperation(
+    () => Reflect.ownKeys(value),
+    () => [],
+  );
+  if (keyResult.failed) return { truncated: true };
+  const { value: keys } = keyResult;
 
   let retained = retainedEntries;
   for (const key of keys) {
     if (typeof key !== "string" || key === "length" || isArrayIndexName(key, value.length))
       continue;
     const sensitive = policy.keys.has(key.toLowerCase());
-    let descriptor;
-    try {
-      descriptor = Object.getOwnPropertyDescriptor(value, key);
-    } catch {
+    const descriptorResult = attemptArrayOperation(
+      () => Object.getOwnPropertyDescriptor(value, key),
+      () => undefined,
+    );
+    if (descriptorResult.failed) {
       truncated = true;
       break;
     }
+    const { value: descriptor } = descriptorResult;
     if (!descriptor || !descriptor.enumerable) continue;
     if (retained >= limits.maxKeys) {
       truncated = true;

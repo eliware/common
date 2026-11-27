@@ -6,6 +6,7 @@ import {
   WORKER_BITS,
 } from "./constants.mjs";
 import validateGeneratorOptions from "./generator-options.mjs";
+import logGenerationFailure from "./log-generation-failure.mjs";
 
 function createGenerator(options = {}) {
   const { baseEpoch, worker, processNumber, now, logger } = validateGeneratorOptions(options);
@@ -72,11 +73,7 @@ function createGenerator(options = {}) {
       });
       return id;
     } catch (error) {
-      logger?.error("Snowflake ID generation failed", {
-        component: "snowflake",
-        operation: "generate",
-        errorType: error.name,
-      });
+      logGenerationFailure(logger, error);
       throw error;
     }
   };
