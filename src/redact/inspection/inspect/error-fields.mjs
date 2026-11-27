@@ -1,4 +1,9 @@
-function inspectErrorFields(error, entries, keys, maxKeys = Infinity) {
+import inspectEntries from "./entries.mjs";
+
+function inspectErrorFields(error, maxKeys = Infinity) {
+  const inspected = inspectEntries(error, maxKeys);
+  if (inspected.failed) return { fields: [], failed: true, truncated: false };
+  const { entries, keys } = inspected;
   const values = new Map(entries);
   const enumerableKeys = new Set(keys);
   const fields = [];
@@ -30,7 +35,10 @@ function inspectErrorFields(error, entries, keys, maxKeys = Infinity) {
     fields.push([key, value]);
   }
 
-  return { fields, truncated };
+  for (const [key, value] of entries) {
+    if (!["name", "message", "stack"].includes(key)) fields.push([key, value]);
+  }
+  return { fields, failed: false, truncated: truncated || inspected.truncated };
 }
 
 export default inspectErrorFields;
