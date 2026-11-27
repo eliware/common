@@ -19,6 +19,17 @@ test("copies error fields and redacts sensitive custom properties", () => {
   });
 });
 
+test("dispatches Error values and redacts recursive children", () => {
+  const error = Object.assign(new Error("failed"), { detail: { token: "secret" } });
+  error.self = error;
+  expect(redactValue(error)).toMatchObject({
+    name: "Error",
+    message: "failed",
+    detail: { token: "[REDACTED]" },
+    self: "[CIRCULAR]",
+  });
+});
+
 test("copies a stack and redacts custom child values", () => {
   const error = Object.assign(new Error("failed"), { detail: { token: "secret" } });
   const redactChild = (value) => (value.token ? { token: "[REDACTED]" } : value);

@@ -3,6 +3,7 @@ import redactError from "./error.mjs";
 import redactArray from "./array.mjs";
 import redactObject from "./object.mjs";
 import normalizeTraversalLimits from "../../limits/normalize/traversal-limits.mjs";
+import classifyValue from "./classify.mjs";
 
 function redactValue(value, options = {}) {
   const policy = normalizePolicy(options);
@@ -14,14 +15,9 @@ function redact(value, policy, limits, seen, depth) {
   if (depth > limits.maxDepth) return "[TRUNCATED]";
   if (value === null || typeof value !== "object") return value;
   if (seen.has(value)) return policy.circularMarker ?? "[CIRCULAR]";
-  let isArray;
-  let isError;
-  try {
-    isArray = Array.isArray(value);
-    isError = value instanceof Error;
-  } catch {
-    return isArray === true ? [] : {};
-  }
+  const classification = classifyValue(value);
+  if (classification.failed) return classification.isArray === true ? [] : {};
+  const { isArray, isError } = classification;
   if (isError) {
     seen.set(value, true);
     try {

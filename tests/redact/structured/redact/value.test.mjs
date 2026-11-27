@@ -69,17 +69,3 @@ test("fails closed when classifying a hostile array proxy", () => {
 
   expect(redactValue(input)).toEqual([]);
 });
-
-test("dispatches Error values and redacts recursive children", () => {
-  const error = Object.assign(new Error("failed"), {
-    detail: { token: "secret" },
-  });
-  error.self = error;
-
-  expect(redactValue(error)).toMatchObject({
-    name: "Error",
-    message: "failed",
-    detail: { token: "[REDACTED]" },
-    self: "[CIRCULAR]",
-  });
-});
