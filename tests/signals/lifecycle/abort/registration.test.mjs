@@ -90,6 +90,25 @@ test("rolls back process handlers when abort listener setup fails", () => {
   expect(processObj.on).toHaveBeenCalledTimes(4);
 });
 
+test("rolls back process handlers when registration logging fails", () => {
+  const processObj = { on: jest.fn(), off: jest.fn(), exit: jest.fn() };
+  const log = {
+    debug: jest.fn(() => {
+      throw new Error("registration log failed");
+    }),
+    warn: jest.fn(),
+    error: jest.fn(),
+  };
+
+  expect(() => registerSignals({ processObj, log, signals: ["SIGTERM"] })).toThrow(
+    "registration log failed",
+  );
+  expect(processObj.off).toHaveBeenCalledTimes(2);
+
+  registerSignals({ processObj, signals: ["SIGTERM"] });
+  expect(processObj.on).toHaveBeenCalledTimes(4);
+});
+
 test("removes public registrations when the signal aborts", () => {
   const processObj = { on: jest.fn(), off: jest.fn(), exit: jest.fn() };
   const controller = new AbortController();

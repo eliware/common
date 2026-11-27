@@ -1,4 +1,4 @@
-import redactHeaders from "../../../src/redact/headers/redact-headers.mjs";
+import redactHeaders from "../../../../src/redact/headers/redact/headers.mjs";
 
 test("redacts sensitive headers and preserves safe headers", () => {
   expect(redactHeaders({ Authorization: "Bearer secret", Accept: "application/json" })).toEqual({
@@ -83,7 +83,9 @@ test("handles null input", () => {
 
 test("returns an empty entry array for malformed or unreadable entries", () => {
   expect(redactHeaders([null])).toEqual([]);
-  expect(redactHeaders([["token", "secret"], ["missing-value"]])).toEqual([]);
+  expect(redactHeaders([["token", "secret"], ["missing-value"]])).toEqual([
+    ["token", "[REDACTED]"],
+  ]);
   expect(redactHeaders([["token", "secret", "extra"]])).toEqual([]);
   expect(
     redactHeaders({
@@ -105,31 +107,42 @@ test("returns an empty entry array for malformed or unreadable entries", () => {
   ).toEqual([]);
 });
 
-test("returns an empty entry array for malformed Headers-like pairs", () => {
+test("returns an empty object when all Headers-like pairs are malformed", () => {
   expect(
     redactHeaders({
       *entries() {
         yield [1, "secret"];
       },
     }),
-  ).toEqual([]);
+  ).toEqual({});
   expect(
     redactHeaders({
       *entries() {
         yield ["token"];
       },
     }),
-  ).toEqual([]);
+  ).toEqual({});
   expect(
     redactHeaders({
       *entries() {
         yield ["x-id", 7];
       },
     }),
-  ).toEqual([]);
+  ).toEqual({});
 });
 
-test("returns an empty entry array when a Headers-like pair throws during validation", () => {
+test("redacts valid Headers-like pairs beside malformed names", () => {
+  expect(
+    redactHeaders({
+      *entries() {
+        yield ["authorization", "secret"];
+        yield [1, "invalid"];
+      },
+    }),
+  ).toEqual({ authorization: "[REDACTED]" });
+});
+
+test("returns an empty object when a Headers-like pair throws during validation", () => {
   const pair = new Proxy(["token", "secret"], {
     get(target, key, receiver) {
       if (key === "length") throw new Error("blocked");
@@ -143,7 +156,7 @@ test("returns an empty entry array when a Headers-like pair throws during valida
         yield pair;
       },
     }),
-  ).toEqual([]);
+  ).toEqual({});
 });
 
 test("returns an empty entry array when a pair changes after validation", () => {

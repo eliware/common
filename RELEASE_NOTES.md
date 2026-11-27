@@ -17,6 +17,8 @@
 - Redact JWT prefixes that cross the bounded text scan.
 - Check for registered error handlers before cleanup.
 - Accept custom string signal names in TypeScript declarations.
+- Keep valid header redactions when input also contains malformed pairs.
+- Remove signal handlers when registration logging fails.
 
 ## 15.0.1 — 2026-10-26
 

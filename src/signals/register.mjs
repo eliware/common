@@ -75,13 +75,13 @@ const registerSignals = (options = {}) => {
   setRegistration(processObj, registration);
   try {
     abortRegistration.attach();
+    log.debug("Registered Handlers", { signals: selected.join(", ") });
   } catch (error) {
     try {
       abortRegistration.removeHandlers();
     } catch {}
     throw error;
   }
-  log.debug("Registered Handlers", { signals: selected.join(", ") });
   return registration.api;
 };
 
