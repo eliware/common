@@ -62,7 +62,7 @@ test("reads pending cleanup state after synchronous setup", () => {
 test("removes handlers after all one-shot events fire", () => {
   const options = makeOptions({ oneShot: true, fired: new Set(["warning"]) });
   installHandlers(options);
-  expect(options.registration.removeHandlers).toHaveBeenCalledTimes(2);
+  expect(options.registration.removeHandlers).toHaveBeenCalledTimes(1);
 });
 
 test("preserves existing listeners when event setup fails", () => {

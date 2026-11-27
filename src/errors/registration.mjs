@@ -8,6 +8,7 @@ import createCleanup from "./cleanup.mjs";
 import createEventHandlers from "./event-handlers.mjs";
 import createRegistrationLifecycle from "./registration/lifecycle.mjs";
 import createRegistrationState from "./registration/state.mjs";
+import createEventState from "./registration/events.mjs";
 import createRegistrationSetupState from "./registration/setup-state.mjs";
 import installHandlers from "./setup.mjs";
 import finalizeRegistration from "./finalize.mjs";
@@ -32,10 +33,19 @@ function registerHandlers({
   }
   const add = once && typeof processObj.once === "function" ? "once" : "on";
   const oneShot = once;
-  const state = createRegistrationState();
+  const registration = createRegistrationState();
+  const eventState = createEventState();
   const setupState = createRegistrationSetupState();
-  const { registration, fired, detachedEvents, addedEvents } = state;
-  const handlers = createEventHandlers({ selected, log, oneShot, add, state, setupState });
+  const { fired, detachedEvents, addedEvents } = eventState;
+  const handlers = createEventHandlers({
+    selected,
+    log,
+    oneShot,
+    add,
+    registration,
+    eventState,
+    setupState,
+  });
   registrations.set(processObj, registration);
   const cleanup = createCleanup({
     processObj,

@@ -1,10 +1,5 @@
 function createRegistrationState() {
-  return {
-    registration: { removed: false, ready: false },
-    fired: new Set(),
-    detachedEvents: new Set(),
-    addedEvents: new Set(),
-  };
+  return { removed: false, ready: false };
 }
 
 export default createRegistrationState;

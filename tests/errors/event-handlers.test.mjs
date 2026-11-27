@@ -1,17 +1,20 @@
 import { jest } from "@jest/globals";
 import createEventHandlers from "../../src/errors/event-handlers.mjs";
 import createRegistrationState from "../../src/errors/registration/state.mjs";
+import createEventState from "../../src/errors/registration/events.mjs";
 import createRegistrationSetupState from "../../src/errors/registration/setup-state.mjs";
 
 test("creates handlers for selected process events", () => {
-  const state = createRegistrationState();
+  const registration = createRegistrationState();
+  const eventState = createEventState();
   const log = { error: jest.fn(), warn: jest.fn(), debug: jest.fn() };
   const handlers = createEventHandlers({
     selected: ["warning", "unhandledRejection"],
     log,
     oneShot: false,
     add: "on",
-    state,
+    registration,
+    eventState,
     setupState: createRegistrationSetupState(),
   });
   expect(Object.keys(handlers)).toEqual(["warning", "unhandledRejection"]);
@@ -26,7 +29,8 @@ test("returns an empty handler map for an empty selection", () => {
       log: { error: jest.fn(), warn: jest.fn(), debug: jest.fn() },
       oneShot: false,
       add: "on",
-      state: createRegistrationState(),
+      registration: createRegistrationState(),
+      eventState: createEventState(),
       setupState: createRegistrationSetupState(),
     }),
   ).toEqual({});

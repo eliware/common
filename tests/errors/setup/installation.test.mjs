@@ -25,3 +25,23 @@ test("marks the registration ready after handler installation", () => {
   expect(options.addedEvents.has("warning")).toBe(true);
   expect(registration.ready).toBe(true);
 });
+
+test("removes handlers when every one-shot event fired during setup", () => {
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
+  const registration = { ready: false, removeHandlers: jest.fn() };
+  installWithRollback({
+    processObj,
+    add: "on",
+    remove: "off",
+    selected: ["warning"],
+    handlers: { warning: jest.fn() },
+    addedEvents: new Set(),
+    registration,
+    registrations: new WeakMap([[processObj, registration]]),
+    fired: new Set(["warning"]),
+    oneShot: true,
+    isCleanupPending: () => false,
+    markSetupComplete: jest.fn(),
+  });
+  expect(registration.removeHandlers).toHaveBeenCalledTimes(1);
+});
