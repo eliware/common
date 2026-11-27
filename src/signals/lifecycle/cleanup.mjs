@@ -11,7 +11,7 @@ const createCleanup = ({ processObj, listeners, onBeforeExit, deactivate }) => {
     removed = true;
   };
 
-  return { removeHandlers, getRemoved: () => removed };
+  return { removeHandlers };
 };
 
 export default createCleanup;

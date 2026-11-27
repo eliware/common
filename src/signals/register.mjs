@@ -56,7 +56,7 @@ const registerSignals = (options = {}) => {
     getShuttingDown: lifecycle.getShuttingDown,
     removeHandlers: abortRegistration.removeHandlers,
     get removed() {
-      return cleanup.getRemoved();
+      return abortRegistration.getRemoved();
     },
   };
   registration = { hooks, api, log, exitCode, exit, signal, signals: selected };

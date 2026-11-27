@@ -11,6 +11,7 @@ test("cleans up the abort listener and process handlers", () => {
   cleanup();
   expect(removeAbortListener).toHaveBeenCalledTimes(1);
   expect(removeHandlers).toHaveBeenCalledTimes(1);
+  expect(cleanup.getRemoved()).toBe(true);
 });
 
 test("attempts process cleanup when abort cleanup fails", () => {
@@ -25,4 +26,5 @@ test("attempts process cleanup when abort cleanup fails", () => {
   });
   expect(cleanup).toThrow(error);
   expect(removeHandlers).toHaveBeenCalledTimes(1);
+  expect(cleanup.getRemoved()).toBe(false);
 });

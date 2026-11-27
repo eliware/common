@@ -9,7 +9,11 @@ const createAbortRegistration = ({ signal, removeHandlers }) => {
   });
   listenerRegistration = createAbortListenerRegistration({ signal, onAbort: cleanup });
 
-  return { attach: listenerRegistration.attach, removeHandlers: cleanup };
+  return {
+    attach: listenerRegistration.attach,
+    removeHandlers: cleanup,
+    getRemoved: cleanup.getRemoved,
+  };
 };
 
 export default createAbortRegistration;

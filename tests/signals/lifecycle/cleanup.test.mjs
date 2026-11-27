@@ -10,6 +10,25 @@ test("cleans up process listeners idempotently", () => {
   expect(processObj.off).toHaveBeenCalledTimes(2);
 });
 
+test("does not report removal when the abort listener remains attached", () => {
+  const processObj = makeProcess();
+  const signal = {
+    aborted: false,
+    addEventListener: jest.fn(),
+    removeEventListener: jest.fn().mockImplementationOnce(() => {
+      throw new Error("abort removal failed");
+    }),
+  };
+  const registration = registerSignals({ processObj, log: makeLog(), signals: [], signal });
+
+  expect(() => registration.removeHandlers()).toThrow("abort removal failed");
+  expect(registration.removed).toBe(false);
+
+  registration.removeHandlers();
+
+  expect(registration.removed).toBe(true);
+});
+
 test("keeps cleanup retryable when process listener removal throws", () => {
   const processObj = {
     on: jest.fn(),
