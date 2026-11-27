@@ -77,7 +77,7 @@ test("is idempotent and supports once listeners", () => {
   });
   const later = registerHandlers({ processObj, log: log(), events: ["warning"], once: false });
   expect(later).toBe(first);
-  const signal = { addEventListener: jest.fn() };
+  const signal = { addEventListener: jest.fn(), removeEventListener: jest.fn() };
   expect(registerHandlers({ processObj, log: log(), signal })).toBe(first);
   expect(signal.addEventListener).not.toHaveBeenCalled();
   expect(processObj.once).toHaveBeenCalledTimes(1);
@@ -165,6 +165,13 @@ test("rejects invalid signal setup before attaching process handlers", () => {
   expect(() => registerHandlers({ processObj, log: log(), signal: {} })).toThrow(
     "signal must provide addEventListener",
   );
+  expect(() =>
+    registerHandlers({
+      processObj,
+      log: log(),
+      signal: { addEventListener: jest.fn() },
+    }),
+  ).toThrow("signal must provide removeEventListener");
   expect(processObj.on).not.toHaveBeenCalled();
   expect(processObj.off).not.toHaveBeenCalled();
 });

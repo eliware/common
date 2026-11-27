@@ -57,6 +57,8 @@ const configuredLevels: LoggerWithConfiguredLevels = log;
 const pathLogger: PathLogger = logger;
 const helperOptions: PathHelpersOptions = { logger: pathLogger };
 const helpers: PathHelpers = createPathHelpers(helperOptions);
+const importedDirname = getCurrentDirname(import.meta, (filename) => filename);
+const stringDirname = getCurrentDirname(process.cwd());
 const snowflakeOptions: SnowflakeGeneratorOptions = { logger };
 const snowflakeConstants: SnowflakeConstants = constants;
 const handlersOptions: RegisterHandlersOptions = {};
@@ -116,6 +118,8 @@ void [
   replaceLiteralSecret,
   generate,
   getCurrentDirname,
+  importedDirname,
+  stringDirname,
   getCurrentFilename,
   pathUrl,
   relativePath,

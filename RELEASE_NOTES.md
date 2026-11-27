@@ -26,6 +26,8 @@
 - Align the optional error process `once()` type with Node.js listener signatures.
 - Redact standard sensitive metadata keys when logger callers omit custom keys.
 - Require JWT separators before redacting a token at a boundary.
+- Limit configured literal secrets to 100 values and 10,000 total characters.
+- Require error handler abort signals to support listener removal.
 
 ## 15.0.1 — 2026-10-26
 

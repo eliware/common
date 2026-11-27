@@ -23,7 +23,7 @@ The root package and `@eliware/common/errors` subpath export this API.
 | `log`        | Package `log`     | Supply a logger with `error`, `warn`, and `debug`.            |
 | `events`     | `defaultEvents`   | Select supported process events.                              |
 | `once`       | `false`           | Remove the registration after each selected event fires once. |
-| `signal`     | None              | Remove the handlers when an `AbortSignal` aborts.             |
+| `signal`     | None              | Remove handlers when an `AbortSignal` aborts.                 |
 
 `defaultEvents` contains `uncaughtException`, `unhandledRejection`, and `warning`.
 The `events` option must be a non-empty array of supported names.
@@ -39,7 +39,7 @@ Use this option for tests or a controlled event source.
 
 Each process object can have one active registration.
 Repeated calls return the active registration and ignore new options.
-Pass an `AbortSignal` on the first call when automatic cleanup is required.
+Pass an `AbortSignal` with `addEventListener()` and `removeEventListener()` when automatic cleanup is required.
 
 Call `removeHandlers()` to remove the registered listeners.
 The read-only `ready` property is true after handler setup ends.

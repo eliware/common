@@ -8,6 +8,7 @@ directives:
       - Accept a logger and an event source with on, off, and listeners methods.
       - Return a registration that removes the handlers.
       - Remove registered handlers when the supplied AbortSignal aborts.
+      - Require abort signals to provide addEventListener and removeEventListener.
       - Report cleanup state through the removed property.
       - Set `ready` to true after handler setup ends.
       - Keep failed handler cleanup retryable through the registration.

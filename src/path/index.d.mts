@@ -11,10 +11,8 @@ export function getCurrentFilename(metaOrDir: ImportMeta | string): string;
  * @param dirnameFn Optional custom dirname function.
  * @returns The directory path, absolute when the input is absolute.
  */
-export function getCurrentDirname(
-  metaOrDir: ImportMeta | string,
-  dirnameFn?: (path: string) => string,
-): string;
+export function getCurrentDirname(meta: ImportMeta, dirnameFn?: (path: string) => string): string;
+export function getCurrentDirname(directory: string): string;
 
 /**
  * Joins the current dirname with provided segments.
@@ -54,7 +52,8 @@ export interface PathHelpersOptions {
 /** Path helper functions that write structured records to the supplied logger. */
 export interface PathHelpers {
   getCurrentFilename(metaOrDir: ImportMeta | string): string;
-  getCurrentDirname(metaOrDir: ImportMeta | string, dirnameFn?: (path: string) => string): string;
+  getCurrentDirname(meta: ImportMeta, dirnameFn?: (path: string) => string): string;
+  getCurrentDirname(directory: string): string;
   path(metaOrDir: ImportMeta | string, ...segments: string[]): string;
   pathUrl(metaOrDir: ImportMeta | string, ...segments: string[]): string;
   resolvePath(metaOrDir: ImportMeta | string, ...segments: string[]): string;

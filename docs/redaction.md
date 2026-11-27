@@ -87,6 +87,8 @@ const clean = replaceLiteralSecret("token=example-secret", "example-secret");
 ```
 
 Literal matching is exact and case-sensitive.
+Pass no more than 100 literal secrets with 10,000 characters total.
+The function throws a `RangeError` when the secret limits are exceeded.
 The default output limit is 10,000 characters.
 Set `maxOutputLength` to change it.
 The function limits input before applying rules and marks shortened output with `[TRUNCATED]`.

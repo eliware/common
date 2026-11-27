@@ -34,6 +34,15 @@ test("rejects signals without an addEventListener method", () => {
   expect(() => lifecycle.attach()).toThrow("signal must provide addEventListener");
 });
 
+test("rejects removal when a signal lacks removeEventListener", () => {
+  const lifecycle = createAbortListenerLifecycle({
+    signal: { addEventListener: jest.fn() },
+    abortListener: jest.fn(),
+  });
+
+  expect(() => lifecycle.remove()).toThrow("signal must provide removeEventListener");
+});
+
 test("runs the abort listener when the signal is already aborted", () => {
   const abortListener = jest.fn();
   const signal = { addEventListener: jest.fn(), aborted: true };

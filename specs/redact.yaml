@@ -9,6 +9,7 @@ directives:
       - Freeze policy key sets and omit mutation methods.
       - Copy values without mutating caller-owned data.
       - Limit traversal depth, object keys, array items, string length, and text output.
+      - Limit text redaction to 100 configured secrets and 10000 total secret characters.
       - Use separate markers for redacted values and truncated output.
       - Serialize errors, functions, symbols, BigInts, buffers, cycles, and failed properties.
       - Keep serialization limits separate from secrecy rules.
