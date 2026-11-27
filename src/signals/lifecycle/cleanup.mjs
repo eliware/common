@@ -1,15 +1,13 @@
 import __methods from "./registration.mjs";
 const { deleteRegistration } = __methods;
+import removeProcessHandlers from "./cleanup/process-handlers.mjs";
 
 const createCleanup = ({ processObj, listeners, onBeforeExit, deactivate }) => {
   let removed = false;
 
   const removeHandlers = () => {
     if (removed) return;
-    deactivate();
-    for (const [name, listener] of listeners) processObj.off(name, listener);
-    processObj.off("beforeExit", onBeforeExit);
-    deleteRegistration(processObj);
+    removeProcessHandlers({ processObj, listeners, onBeforeExit, deactivate, deleteRegistration });
     removed = true;
   };
 

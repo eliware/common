@@ -1,8 +1,9 @@
 import redactJwtAtBoundary, { boundedJwtMarker } from "./jwt.mjs";
 
 function detectBoundaryJwt(input, maxLength, processingLimit) {
-  if (input.length <= maxLength)
-    return { output: input, redacted: false, marker: boundedJwtMarker };
+  const inputTruncated = input.length > maxLength;
+  if (!inputTruncated)
+    return { output: input, redacted: false, marker: boundedJwtMarker, inputTruncated };
   return {
     ...redactJwtAtBoundary(
       input.slice(0, processingLimit),
@@ -10,6 +11,7 @@ function detectBoundaryJwt(input, maxLength, processingLimit) {
       input.length > processingLimit,
     ),
     marker: boundedJwtMarker,
+    inputTruncated,
   };
 }
 

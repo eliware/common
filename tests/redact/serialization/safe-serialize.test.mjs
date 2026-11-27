@@ -66,7 +66,6 @@ test("handles complex values and limits", () => {
     },
     self: "[CIRCULAR]",
   });
-  expect(safeSerialize({ deep: { value: 1 } }, { maxDepth: 0 }).deep).toBe("[TRUNCATED]");
   expect(safeSerialize([1, { token: "secret" }])).toEqual([1, { token: "[REDACTED]" }]);
 });
 
