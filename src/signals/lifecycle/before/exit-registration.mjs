@@ -5,11 +5,23 @@ function createBeforeExitRegistration({
   isActive,
   isShuttingDown,
   getShutdownPromise,
-  beginShutdown,
+  setShuttingDown,
+  setShutdownPromise,
   logSafely,
   runHooks,
   onHooksFinished,
 }) {
+  const beginShutdown = () => {
+    let resolve;
+    let reject;
+    setShuttingDown(true);
+    const promise = new Promise((resolvePromise, rejectPromise) => {
+      resolve = resolvePromise;
+      reject = rejectPromise;
+    });
+    setShutdownPromise(promise);
+    return { promise, resolve, reject };
+  };
   return createBeforeExit({
     isActive,
     isShuttingDown,

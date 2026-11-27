@@ -1,6 +1,7 @@
 import createBeforeExitRegistration from "./before/exit-registration.mjs";
 import createHookRunner from "./hooks.mjs";
 import createExitPolicy from "./exit-policy.mjs";
+import createSafeLogger from "./logging.mjs";
 
 const createShutdown = ({ hooks, log, processObj, exit, exitCode }) => {
   let shuttingDown = false;
@@ -8,14 +9,7 @@ const createShutdown = ({ hooks, log, processObj, exit, exitCode }) => {
   let shutdownPromise;
   let hooksFinished = false;
   const exitPolicy = createExitPolicy({ processObj, exit, exitCode });
-  const logSafely = (method, ...args) => {
-    try {
-      log[method](...args);
-    } catch {
-      // Keep cleanup active when the logger fails.
-    }
-  };
-
+  const logSafely = createSafeLogger(log);
   const hookRunner = createHookRunner({
     hooks,
     onError: () => logSafely("error", "A shutdown cleanup function failed."),
@@ -53,15 +47,11 @@ const createShutdown = ({ hooks, log, processObj, exit, exitCode }) => {
     isActive: () => active,
     isShuttingDown: () => shuttingDown,
     getShutdownPromise: () => shutdownPromise,
-    beginShutdown: () => {
-      let resolveShutdown;
-      let rejectShutdown;
-      shuttingDown = true;
-      shutdownPromise = new Promise((resolve, reject) => {
-        resolveShutdown = resolve;
-        rejectShutdown = reject;
-      });
-      return { promise: shutdownPromise, resolve: resolveShutdown, reject: rejectShutdown };
+    setShuttingDown: (value) => {
+      shuttingDown = value;
+    },
+    setShutdownPromise: (promise) => {
+      shutdownPromise = promise;
     },
     logSafely,
     runHooks,

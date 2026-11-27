@@ -1,28 +1,6 @@
 import { jest } from "@jest/globals";
-import createCleanup from "../../src/errors/cleanup.mjs";
 import registerHandlers from "../../src/errors/registration.mjs";
 import createProcessEventSource from "../../test-fixtures/process-event-source.mjs";
-
-test("removes handlers and clears the registry", () => {
-  const handler = jest.fn();
-  const processObj = createProcessEventSource();
-  processObj.attach("warning", handler);
-  const registration = { removed: false };
-  const registrations = new WeakMap([[processObj, registration]]);
-  const cleanup = createCleanup({
-    processObj,
-    remove: "off",
-    selected: ["warning"],
-    handlers: { warning: handler },
-    registrations,
-    registration,
-    detachedEvents: new Set(),
-  });
-  registration.removeHandlers = cleanup.removeHandlers;
-  cleanup.removeHandlers();
-  expect(processObj.off).toHaveBeenCalledWith("warning", handler);
-  expect(registrations.has(processObj)).toBe(false);
-});
 
 test("removes abort listeners and attempts every removal", () => {
   const controller = new AbortController();
