@@ -170,3 +170,13 @@ test("redacts text, objects, and headers through the common API", () => {
   });
   expect(replaceLiteralSecret("token=example-secret", "example-secret")).toBe("token=[REDACTED]");
 });
+
+test("exports redaction APIs from the common package entry point", () => {
+  expect(createPolicy).toEqual(expect.any(Function));
+  expect(defaultPolicy.keys.has("token")).toBe(true);
+  expect(redactHeaders({ authorization: "secret" })).toEqual({ authorization: "[REDACTED]" });
+  expect(redactText("token=example-token")).toBe("token=[REDACTED]");
+  expect(redactValue({ token: "secret" })).toEqual({ token: "[REDACTED]" });
+  expect(replaceLiteralSecret("value=secret", "secret")).toBe("value=[REDACTED]");
+  expect(safeSerialize({ count: 1n })).toEqual({ count: "1n" });
+});

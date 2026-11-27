@@ -5,6 +5,8 @@ import pathUrl from "./conversions.mjs";
 import fileUrlToPath from "./file-url-to-path.mjs";
 import __methods1 from "./base.mjs";
 const { getCurrentDirname, getCurrentFilename } = __methods1;
+import inputClassification from "./input-classification.mjs";
+const { classifyDirectoryInput, classifyFileUrlInput } = inputClassification;
 
 const createPathHelpers = ({ logger = defaultLogger } = {}) => {
   if (!logger || typeof logger.log !== "function") {
@@ -37,51 +39,42 @@ const createPathHelpers = ({ logger = defaultLogger } = {}) => {
     return result;
   };
 
-  const directoryInputType = (metaOrDir) =>
-    typeof metaOrDir === "string" ? "directory" : "import-meta";
-
   return {
     getCurrentFilename: (metaOrDir) =>
-      execute("getCurrentFilename", directoryInputType(metaOrDir), {}, () =>
+      execute("getCurrentFilename", classifyDirectoryInput(metaOrDir), {}, () =>
         getCurrentFilename(metaOrDir),
       ),
     getCurrentDirname: (metaOrDir, dirnameFn) =>
       execute(
         "getCurrentDirname",
-        directoryInputType(metaOrDir),
+        classifyDirectoryInput(metaOrDir),
         { customDirname: typeof dirnameFn === "function" },
         () => getCurrentDirname(metaOrDir, dirnameFn),
       ),
     path: (metaOrDir, ...segments) =>
-      execute("path", directoryInputType(metaOrDir), { segmentCount: segments.length }, () =>
+      execute("path", classifyDirectoryInput(metaOrDir), { segmentCount: segments.length }, () =>
         path(metaOrDir, ...segments),
       ),
     pathUrl: (metaOrDir, ...segments) =>
-      execute("pathUrl", directoryInputType(metaOrDir), { segmentCount: segments.length }, () =>
+      execute("pathUrl", classifyDirectoryInput(metaOrDir), { segmentCount: segments.length }, () =>
         pathUrl(metaOrDir, ...segments),
       ),
     resolvePath: (metaOrDir, ...segments) =>
-      execute("resolvePath", directoryInputType(metaOrDir), { segmentCount: segments.length }, () =>
-        resolvePath(metaOrDir, ...segments),
+      execute(
+        "resolvePath",
+        classifyDirectoryInput(metaOrDir),
+        { segmentCount: segments.length },
+        () => resolvePath(metaOrDir, ...segments),
       ),
     relativePath: (metaOrDir, ...segments) =>
       execute(
         "relativePath",
-        directoryInputType(metaOrDir),
+        classifyDirectoryInput(metaOrDir),
         { segmentCount: segments.length },
         () => relativePath(metaOrDir, ...segments),
       ),
     fileUrlToPath: (fileUrl) =>
-      execute(
-        "fileUrlToPath",
-        fileUrl instanceof URL
-          ? "url-object"
-          : typeof fileUrl === "string"
-            ? "url-string"
-            : "other",
-        {},
-        () => fileUrlToPath(fileUrl),
-      ),
+      execute("fileUrlToPath", classifyFileUrlInput(fileUrl), {}, () => fileUrlToPath(fileUrl)),
   };
 };
 

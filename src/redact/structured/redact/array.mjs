@@ -1,7 +1,8 @@
 import redactArrayProperties from "./array/properties.mjs";
+import createArrayResult from "./array/result.mjs";
 
 function redactArray(value, policy, limits, redactChild) {
-  try {
+  return createArrayResult(() => {
     const length = value.length;
     const retained = Math.min(length, limits.maxArray);
     const retainedIndices = Math.min(retained, limits.maxKeys);
@@ -23,11 +24,8 @@ function redactArray(value, policy, limits, redactChild) {
       retainedIndices,
       redactChild,
     );
-    if (truncated || properties.truncated) items[items.length] = "[TRUNCATED]";
-    return items;
-  } catch {
-    return [];
-  }
+    return { items, truncated: truncated || properties.truncated };
+  });
 }
 
 export default redactArray;
