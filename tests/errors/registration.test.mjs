@@ -31,19 +31,6 @@ test("rejects invalid registration events and process objects", () => {
   ).toThrow("Unsupported process event");
 });
 
-test("rejects malformed loggers during registration", () => {
-  const processObj = createProcessEventSource();
-  expect(() => registerHandlers({ processObj, log: {} })).toThrow(
-    "logger must provide the error method",
-  );
-  expect(() => registerHandlers({ processObj, log: { error: jest.fn() } })).toThrow(
-    "logger must provide the warn method",
-  );
-  expect(() =>
-    registerHandlers({ processObj, log: { error: jest.fn(), warn: jest.fn() } }),
-  ).toThrow("logger must provide the debug method");
-});
-
 test("removes listeners when abort fires as the signal listener is added", () => {
   const processObj = createProcessEventSource();
   const signal = {

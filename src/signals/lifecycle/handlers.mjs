@@ -1,3 +1,5 @@
+import rollbackHandlers from "./handlers/rollback.mjs";
+
 const installHandlers = ({ processObj, signals, shutdown, onBeforeExit }) => {
   let active = true;
   const listeners = new Map();
@@ -18,16 +20,7 @@ const installHandlers = ({ processObj, signals, shutdown, onBeforeExit }) => {
     processObj.on("beforeExit", beforeExitListener);
   } catch (error) {
     active = false;
-    for (const [name, listener] of listeners) {
-      try {
-        processObj.off(name, listener);
-      } catch {}
-    }
-    if (beforeExitListener) {
-      try {
-        processObj.off("beforeExit", beforeExitListener);
-      } catch {}
-    }
+    rollbackHandlers(processObj, listeners, beforeExitListener);
     throw error;
   }
   return {
