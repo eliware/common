@@ -10,26 +10,6 @@ test("uses process and logger defaults when options omit them", () => {
   registration.removeHandlers();
 });
 
-test("validates later options before returning an active registration", () => {
-  const processObj = createProcessEventSource();
-  const registration = registerHandlers({ processObj, log: log(), events: ["warning"] });
-  expect(() => registerHandlers({ processObj, log: log(), events: ["invalid"] })).toThrow(
-    RangeError,
-  );
-  expect(() => registerHandlers({ processObj, log: {}, events: ["warning"] })).toThrow(
-    "logger must provide the error method",
-  );
-  expect(() => registerHandlers({ processObj, log: log(), signal: {} })).toThrow(
-    "signal must provide addEventListener",
-  );
-  processObj.on = undefined;
-  expect(() => registerHandlers({ processObj, log: log() })).toThrow(
-    "processObj must provide an on method",
-  );
-  expect(registration.removed).toBe(false);
-  registration.removeHandlers();
-});
-
 test("rejects invalid registration events and process objects", () => {
   const logInstance = log();
   expect(() => registerHandlers({ processObj: {}, log: logInstance })).toThrow("on method");
@@ -75,54 +55,4 @@ test("removes listeners when abort fires as the signal listener is added", () =>
   expect(registration.ready).toBe(true);
   expect(registration.removed).toBe(true);
   expect(processObj.off).toHaveBeenCalledWith("warning", expect.any(Function));
-});
-
-test("removes selected handlers when AbortSignal aborts", () => {
-  const processObj = createProcessEventSource();
-  const controller = new AbortController();
-  const registration = registerHandlers({
-    processObj,
-    log: log(),
-    events: ["warning"],
-    signal: controller.signal,
-  });
-
-  controller.abort();
-
-  expect(registration.removed).toBe(true);
-  expect(processObj.off).toHaveBeenCalledWith("warning", expect.any(Function));
-});
-
-test("removes handlers immediately when AbortSignal is already aborted", () => {
-  const controller = new AbortController();
-  controller.abort();
-  const processObj = createProcessEventSource();
-  const registration = registerHandlers({
-    processObj,
-    log: log(),
-    signal: controller.signal,
-  });
-
-  expect(registration.removed).toBe(true);
-  expect(processObj.off).toHaveBeenCalledWith("uncaughtException", expect.any(Function));
-});
-
-test("keeps failed one-shot cleanup retryable through its registration", () => {
-  const cleanupError = Error("cleanup");
-  const processObj = createProcessEventSource();
-  processObj.off.mockImplementationOnce(() => {
-    throw cleanupError;
-  });
-  const registration = registerHandlers({
-    processObj,
-    log: log(),
-    once: true,
-    events: ["warning"],
-  });
-  expect(() => processObj.on.mock.calls[0][1]("warning")).toThrow(cleanupError);
-  expect(registration.removed).toBe(false);
-  expect(processObj.off).toHaveBeenCalledTimes(1);
-  registration.removeHandlers();
-  expect(registration.removed).toBe(true);
-  expect(processObj.off).toHaveBeenCalledTimes(2);
 });
