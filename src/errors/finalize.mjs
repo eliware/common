@@ -1,5 +1,6 @@
 import attachFailure from "./failure.mjs";
 import createAbortListenerLifecycle from "./cleanup/abort-listener.mjs";
+import createRegistrationState from "./registration/state.mjs";
 
 function finalizeRegistration({ signal, log, registration, registrations, processObj }) {
   try {
@@ -15,7 +16,7 @@ function finalizeRegistration({ signal, log, registration, registrations, proces
       attachFailure(error, "cleanupError", cleanupError);
     }
     if (cleanupFailed) {
-      registration.ready = true;
+      createRegistrationState.setRegistrationReady(registration, true);
       registrations.set(processObj, registration);
     } else registrations.delete(processObj);
     throw error;

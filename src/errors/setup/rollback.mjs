@@ -1,5 +1,6 @@
 import attachFailure from "../failure.mjs";
 import removeAttachedHandlers from "../cleanup/attached-handlers.mjs";
+import createRegistrationState from "../registration/state.mjs";
 
 function rollbackRegistration({
   error,
@@ -23,7 +24,7 @@ function rollbackRegistration({
     if (!attachedEvents.has(event)) detachedEvents.add(event);
   }
   if (rollbackFailed) {
-    registration.ready = true;
+    createRegistrationState.setRegistrationReady(registration, true);
     registrations.set(processObj, registration);
     attachFailure(error, "rollbackError", rollbackError);
     attachFailure(error, "registration", registration);
