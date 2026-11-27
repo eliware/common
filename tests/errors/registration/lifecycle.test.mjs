@@ -4,6 +4,21 @@ import createProcessEventSource from "../../../test-fixtures/process-event-sourc
 
 const log = () => ({ debug: jest.fn(), error: jest.fn(), warn: jest.fn() });
 
+test("registers default handlers", () => {
+  const processObj = createProcessEventSource();
+  const logger = log();
+  const registration = registerHandlers({ processObj, log: logger });
+  expect(processObj.on.mock.calls.map(([event]) => event)).toEqual([
+    "uncaughtException",
+    "unhandledRejection",
+    "warning",
+  ]);
+  for (const [, handler] of processObj.on.mock.calls) handler(new Error("test"));
+  expect(logger.error).toHaveBeenCalledTimes(2);
+  expect(logger.warn).toHaveBeenCalledTimes(1);
+  registration.removeHandlers();
+});
+
 test("retains setup cleanup failures as secondary diagnostics", () => {
   const signal = {
     aborted: false,

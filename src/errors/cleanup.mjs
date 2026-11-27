@@ -1,4 +1,5 @@
 import createHandlerRemoval from "./handler-removal.mjs";
+import removeAbortListener from "./cleanup/abort-listener.mjs";
 import finalizeCleanup from "./cleanup/finalize.mjs";
 
 function createCleanup({
@@ -23,7 +24,8 @@ function createCleanup({
     registration.removed = true;
     try {
       removeHandlersFromProcess();
-      finalizeCleanup({ signal, abortListener: removeHandlers, registrations, processObj });
+      removeAbortListener({ signal, abortListener: removeHandlers });
+      finalizeCleanup({ registrations, processObj });
     } catch (error) {
       registration.removed = false;
       throw error;

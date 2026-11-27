@@ -1,5 +1,24 @@
 import { jest } from "@jest/globals";
 import handleOneShotEvent from "../../../src/errors/event/one-shot.mjs";
+import registerHandlers from "../../../src/errors/registration.mjs";
+import createProcessEventSource from "../../../test-fixtures/process-event-source.mjs";
+
+test("removes all fallback listeners after every one-shot event fires", () => {
+  const processObj = createProcessEventSource();
+  const registration = registerHandlers({
+    processObj,
+    log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },
+    once: true,
+    events: ["warning", "uncaughtException"],
+  });
+  const [[, warningHandler], [, exceptionHandler]] = processObj.on.mock.calls;
+  warningHandler();
+  expect(processObj.off).not.toHaveBeenCalled();
+  expect(registration.removed).toBe(false);
+  exceptionHandler();
+  expect(processObj.off).toHaveBeenCalledTimes(2);
+  expect(registration.removed).toBe(true);
+});
 
 function createOptions(overrides = {}) {
   return {

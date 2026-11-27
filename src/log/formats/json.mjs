@@ -1,5 +1,6 @@
 import winston from "winston";
 import { safeSerialize } from "../../redact/index.mjs";
+import createJsonRecord from "./json-record.mjs";
 
 const messageSymbol = Symbol.for("message");
 const sanitizedSymbol = Symbol("sanitized");
@@ -7,22 +8,7 @@ const sanitizedSymbol = Symbol("sanitized");
 const jsonFormat = (redact, timestamp) => {
   // Sanitize eagerly so every emitted record has deterministic, transport-independent metadata.
   const sanitize = winston.format((info) => {
-    const { level, message } = info;
-    const splatMetadata = (info[Symbol.for("splat")] ?? []).flatMap((entry) =>
-      entry && typeof entry === "object" ? Object.entries(entry) : [],
-    );
-    const infoMetadata = Object.entries(info).filter(
-      ([key]) => key !== "level" && key !== "message",
-    );
-    const metadata = Object.fromEntries([...splatMetadata, ...infoMetadata]);
-    const safeMessage = typeof message === "string" ? message : safeSerialize(message, redact);
-    const safeMetadata = safeSerialize(metadata, redact);
-    const hasReservedField =
-      Object.hasOwn(safeMetadata, "level") || Object.hasOwn(safeMetadata, "message");
-    const sanitized = hasReservedField
-      ? { level, message: safeMessage, metadata: safeMetadata }
-      : { level, message: safeMessage, ...safeMetadata };
-    info[sanitizedSymbol] = sanitized;
+    info[sanitizedSymbol] = createJsonRecord(info, redact);
     return info;
   });
   const output = winston.format((info) => {

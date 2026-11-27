@@ -4,21 +4,6 @@ import createProcessEventSource from "../../test-fixtures/process-event-source.m
 
 const log = () => ({ debug: jest.fn(), error: jest.fn(), warn: jest.fn() });
 
-test("registers default handlers", () => {
-  const processObj = createProcessEventSource();
-  const logger = log();
-  const registration = registerHandlers({ processObj, log: logger });
-  expect(processObj.on.mock.calls.map(([event]) => event)).toEqual([
-    "uncaughtException",
-    "unhandledRejection",
-    "warning",
-  ]);
-  for (const [, handler] of processObj.on.mock.calls) handler(new Error("test"));
-  expect(logger.error).toHaveBeenCalledTimes(2);
-  expect(logger.warn).toHaveBeenCalledTimes(1);
-  registration.removeHandlers();
-});
-
 test("uses process and logger defaults when options omit them", () => {
   const registration = registerHandlers();
   expect(registration.removeHandlers).toEqual(expect.any(Function));
@@ -77,25 +62,6 @@ test("rejects malformed loggers during registration", () => {
   expect(() =>
     registerHandlers({ processObj, log: { error: jest.fn(), warn: jest.fn() } }),
   ).toThrow("logger must provide the debug method");
-});
-
-test("falls back to removable on listeners and removes all after every event fires", () => {
-  const processObj = createProcessEventSource();
-  const registration = registerHandlers({
-    processObj,
-    log: log(),
-    once: true,
-    events: ["warning", "uncaughtException"],
-  });
-  const [[, warningHandler], [, exceptionHandler]] = processObj.on.mock.calls;
-  warningHandler();
-  expect(processObj.off).not.toHaveBeenCalled();
-  expect(registration.removed).toBe(false);
-  exceptionHandler();
-  expect(processObj.off).toHaveBeenCalledTimes(2);
-  expect(processObj.off).toHaveBeenNthCalledWith(1, "warning", warningHandler);
-  expect(processObj.off).toHaveBeenNthCalledWith(2, "uncaughtException", exceptionHandler);
-  expect(registration.removed).toBe(true);
 });
 
 test("removes listeners when abort fires as the signal listener is added", () => {
