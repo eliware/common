@@ -1,6 +1,8 @@
 import winston from "winston";
 
-function validateLoggerOptions({ level, transports, format, timestamp, keys }) {
+function validateLoggerOptions(options) {
+  const { level, transports, format, timestamp } = options;
+  const keys = Object.hasOwn(options, "keys") ? options.keys : options.redact?.keys;
   if (format !== "text" && format !== "json") throw new TypeError("format must be text or json");
   if (typeof timestamp !== "boolean") throw new TypeError("timestamp must be a boolean");
   if (!Array.isArray(transports)) throw new TypeError("transports must be an array");

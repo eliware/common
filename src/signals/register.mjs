@@ -1,9 +1,4 @@
-import logger from "../log/index.mjs";
-import { defaultSignals } from "./lifecycle/defaults.mjs";
-import validateLogger from "./lifecycle/validation/logger.mjs";
-import normalizeSignals from "./lifecycle/validation/signals.mjs";
-import validateOptions from "./lifecycle/validation/options.mjs";
-import validateLifecycleOptions from "./lifecycle/validation/lifecycle-options.mjs";
+import validateRegistrationOptions from "./lifecycle/validation/registration-options.mjs";
 import __methods from "./lifecycle/registration.mjs";
 const { getRegistration, setRegistration } = __methods;
 import applyRegistrationPolicy from "./lifecycle/registration-policy.mjs";
@@ -13,22 +8,15 @@ import createCleanup from "./lifecycle/cleanup.mjs";
 import createAbortRegistration from "./lifecycle/abort/registration.mjs";
 
 const registerSignals = (options = {}) => {
-  if (options === null || typeof options !== "object") {
-    throw new TypeError("options must be an object");
-  }
   const {
-    processObj = process,
-    log = logger,
-    signals,
+    processObj,
+    log,
+    signals: selected,
     shutdownHook,
-    exitCode = 0,
-    exit = true,
+    exitCode,
+    exit,
     signal,
-  } = options;
-  validateOptions({ processObj, shutdownHook, signal });
-  validateLifecycleOptions({ exit, exitCode });
-  validateLogger(log);
-  const selected = normalizeSignals(signals, defaultSignals);
+  } = validateRegistrationOptions(options);
   let registration = getRegistration(processObj);
   if (registration) {
     return applyRegistrationPolicy({

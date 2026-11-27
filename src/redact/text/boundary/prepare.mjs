@@ -1,12 +1,9 @@
-import { DEFAULT_LIMITS } from "../../limits/default-limits.mjs";
+import normalizeOutputLimit from "../../limits/normalize/output-limit.mjs";
 import createBoundaryRedaction from "./redaction.mjs";
 
 function prepareBoundaryRedaction(value, options) {
   const input = String(value ?? "");
-  const configuredLength = options.maxOutputLength ?? DEFAULT_LIMITS.maxString;
-  const maxLength = Number.isFinite(configuredLength)
-    ? Math.max(0, Math.floor(configuredLength))
-    : DEFAULT_LIMITS.maxString;
+  const maxLength = normalizeOutputLimit(options.maxOutputLength);
   const secrets =
     typeof options.secrets === "string"
       ? [options.secrets]

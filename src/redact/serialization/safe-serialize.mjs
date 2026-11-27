@@ -1,6 +1,6 @@
 import inspectEntries from "../inspection/inspect/entries.mjs";
 import addTruncationMarker from "../inspection/add-truncation-marker.mjs";
-import normalizeTraversalLimits from "../limits/normalize-traversal-limits.mjs";
+import normalizeTraversalLimits from "../limits/normalize/traversal-limits.mjs";
 import normalizePolicy from "../policy/normalize-policy.mjs";
 import serializeBuffer from "./serialize/buffer.mjs";
 import serializeError from "./serialize/error.mjs";

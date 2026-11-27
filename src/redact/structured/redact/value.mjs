@@ -2,7 +2,7 @@ import normalizePolicy from "../../policy/normalize-policy.mjs";
 import redactError from "./error.mjs";
 import redactArray from "./array.mjs";
 import redactObject from "./object.mjs";
-import normalizeTraversalLimits from "../../limits/normalize-traversal-limits.mjs";
+import normalizeTraversalLimits from "../../limits/normalize/traversal-limits.mjs";
 
 function redactValue(value, options = {}) {
   const policy = normalizePolicy(options);

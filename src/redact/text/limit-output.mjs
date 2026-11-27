@@ -1,10 +1,7 @@
-import { DEFAULT_LIMITS } from "../limits/default-limits.mjs";
+import normalizeOutputLimit from "../limits/normalize/output-limit.mjs";
 
 function limitOutput(value, configuredMaxLength) {
-  const configured = configuredMaxLength ?? DEFAULT_LIMITS.maxString;
-  const maxLength = Number.isFinite(configured)
-    ? Math.max(0, Math.floor(configured))
-    : DEFAULT_LIMITS.maxString;
+  const maxLength = normalizeOutputLimit(configuredMaxLength);
   if (value.length <= maxLength) return value;
 
   const marker = "[TRUNCATED]";
