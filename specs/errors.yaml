@@ -9,6 +9,7 @@ directives:
       - Return a registration that removes the handlers.
       - Remove registered handlers when the supplied AbortSignal aborts.
       - Report cleanup state through the removed property.
+      - Set `ready` to true after handler setup ends.
       - Keep failed handler cleanup retryable through the registration.
       - Mark a false result from handler removal as a cleanup failure.
       - Send a small set of error data to the default logger.

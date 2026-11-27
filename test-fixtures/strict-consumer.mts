@@ -73,7 +73,7 @@ const event: ProcessEvent = defaultEvents[0];
 const safeSerializedValue: SafeSerializedValue = { message: "safe" };
 const errorLogger: Logger = { error() {}, warn() {}, debug() {} };
 const listener: ProcessListener = () => {};
-const registered: RegisteredHandlers = { removed: false, removeHandlers() {} };
+const registered: RegisteredHandlers = { ready: true, removed: false, removeHandlers() {} };
 const signal: NodeSignal = "SIGTERM";
 const registration: SignalsRegistration = {
   removed: false,

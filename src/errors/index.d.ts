@@ -20,6 +20,7 @@ export interface RegisterHandlersOptions {
   signal?: AbortSignal;
 }
 export interface RegisteredHandlers {
+  readonly ready: boolean;
   readonly removed: boolean;
   removeHandlers(): void;
 }
