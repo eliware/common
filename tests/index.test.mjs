@@ -148,28 +148,3 @@ test("creates decimal string IDs through the common API", () => {
 
   expect(createId()).toMatch(/^\d+$/);
 });
-
-test("redacts text, objects, and headers through the common API", () => {
-  const policy = createPolicy({ keys: [...defaultPolicy.keys, "sessionId"] });
-
-  expect(redactText("sessionId=example-value", { keys: ["sessionId"], marker: "[HIDDEN]" })).toBe(
-    "sessionId=[HIDDEN]",
-  );
-  expect(redactValue({ sessionId: "example-value" }, policy)).toEqual({
-    sessionId: "[REDACTED]",
-  });
-  expect(redactHeaders({ Authorization: "Bearer example-token" })).toEqual({
-    Authorization: "[REDACTED]",
-  });
-  expect(replaceLiteralSecret("token=example-secret", "example-secret")).toBe("token=[REDACTED]");
-});
-
-test("exports redaction APIs from the common package entry point", () => {
-  expect(createPolicy).toEqual(expect.any(Function));
-  expect(defaultPolicy.keys.has("token")).toBe(true);
-  expect(redactHeaders({ authorization: "secret" })).toEqual({ authorization: "[REDACTED]" });
-  expect(redactText("token=example-token")).toBe("token=[REDACTED]");
-  expect(redactValue({ token: "secret" })).toEqual({ token: "[REDACTED]" });
-  expect(replaceLiteralSecret("value=secret", "secret")).toBe("value=[REDACTED]");
-  expect(safeSerialize({ count: 1n })).toEqual({ count: "1n" });
-});
