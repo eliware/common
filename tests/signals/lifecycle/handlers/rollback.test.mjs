@@ -2,7 +2,7 @@ import { jest } from "@jest/globals";
 import rollbackHandlers from "../../../../src/signals/lifecycle/handlers/rollback.mjs";
 
 test("attempts to remove every installed listener", () => {
-  const processObj = { off: jest.fn() };
+  const processObj = { off: jest.fn(), listeners: jest.fn(() => []) };
   const signalHandler = jest.fn();
   const beforeExitHandler = jest.fn();
   rollbackHandlers(processObj, new Map([["SIGTERM", signalHandler]]), beforeExitHandler);

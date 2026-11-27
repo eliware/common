@@ -17,15 +17,15 @@ The root package and `@eliware/common/signals` subpath export this API.
 
 ## Options
 
-| Option         | Default                       | Purpose                                                  |
-| -------------- | ----------------------------- | -------------------------------------------------------- |
-| `processObj`   | Node.js `process`             | Supply an event source with `on()` and `off()` methods.  |
-| `log`          | Package `log`                 | Supply a logger with `debug`, `warn`, and `error`.       |
-| `signals`      | `SIGTERM`, `SIGINT`, `SIGHUP` | Select signal names.                                     |
-| `shutdownHook` | None                          | Add synchronous or asynchronous cleanup.                 |
-| `exitCode`     | `0`                           | Set the process exit code after a signal.                |
-| `exit`         | `true`                        | Allow or prevent process exit after signal cleanup.      |
-| `signal`       | None                          | Remove or disable handlers when an `AbortSignal` aborts. |
+| Option         | Default                       | Purpose                                                                 |
+| -------------- | ----------------------------- | ----------------------------------------------------------------------- |
+| `processObj`   | Node.js `process`             | Supply an event source with `on()`, `off()`, and `listeners()` methods. |
+| `log`          | Package `log`                 | Supply a logger with `debug`, `warn`, and `error`.                      |
+| `signals`      | `SIGTERM`, `SIGINT`, `SIGHUP` | Select signal names.                                                    |
+| `shutdownHook` | None                          | Add synchronous or asynchronous cleanup.                                |
+| `exitCode`     | `0`                           | Set the process exit code after a signal.                               |
+| `exit`         | `true`                        | Allow or prevent process exit after signal cleanup.                     |
+| `signal`       | None                          | Remove or disable handlers when an `AbortSignal` aborts.                |
 
 Pass an empty `signals` array to disable signal listeners.
 The package also registers `beforeExit` cleanup.
@@ -58,6 +58,7 @@ Remove the active registration before you use different lifecycle options.
 
 The registration provides `shutdown(label?)`, `getShuttingDown()`, `removeHandlers()`, and read-only `removed` members.
 The `removed` property stays false until cleanup removes every listener.
+The package checks `listeners()` after each `off()` call to confirm that the handler is gone.
 If cleanup fails, call `removeHandlers()` again after the failing source can remove listeners.
 Set `exit: false` when the application controls process exit.
 

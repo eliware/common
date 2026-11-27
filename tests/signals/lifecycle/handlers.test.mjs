@@ -3,7 +3,7 @@ import installHandlers from "../../../src/signals/lifecycle/handlers.mjs";
 import registerSignals from "../../../src/signals/index.mjs";
 
 test("installs signal and beforeExit handlers", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const shutdown = jest.fn();
   const onBeforeExit = jest.fn();
   const result = installHandlers({ processObj, signals: ["SIGTERM"], shutdown, onBeforeExit });
@@ -20,6 +20,7 @@ test("does not run stale handlers after cleanup without off", () => {
       installed.set(event, listeners);
     }),
     off: jest.fn(),
+    listeners: jest.fn(() => []),
   };
   const log = { debug: jest.fn(), warn: jest.fn(), error: jest.fn() };
   const oldHook = jest.fn();
@@ -56,6 +57,7 @@ test("removes attempted and installed listeners when setup fails", () => {
         throw new Error("listener setup failed");
       }),
     off: jest.fn(),
+    listeners: jest.fn(() => []),
   };
 
   expect(() =>
@@ -76,6 +78,7 @@ test("removes attempted listeners when the first setup call fails", () => {
       throw new Error("listener setup failed");
     }),
     off: jest.fn(),
+    listeners: jest.fn(() => []),
   };
 
   expect(() =>

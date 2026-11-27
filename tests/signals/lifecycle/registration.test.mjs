@@ -13,7 +13,14 @@ test("stores registrations by process-like object", () => {
 });
 
 test("rejects a shutdown hook after shutdown starts", async () => {
-  const processObj = { on() {}, off() {}, exit() {} };
+  const processObj = {
+    on() {},
+    off() {},
+    listeners() {
+      return [];
+    },
+    exit() {},
+  };
   const log = { debug() {}, warn() {}, error() {} };
   const registration = registerSignals({ processObj, log, signals: [] });
   await registration.shutdown();

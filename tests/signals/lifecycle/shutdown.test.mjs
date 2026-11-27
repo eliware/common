@@ -10,7 +10,7 @@ const makeLog = (error = jest.fn(), overrides = {}) => ({
 const makeLifecycle = (hooks, options = {}) =>
   createShutdown({ hooks, log: makeLog(), processObj: {}, exit: false, exitCode: 0, ...options });
 const makeProcess = () =>
-  Object.fromEntries(["on", "off", "exit"].map((name) => [name, jest.fn()]));
+  Object.fromEntries(["on", "off", "listeners", "exit"].map((name) => [name, jest.fn(() => [])]));
 const makeContext = () => ({ processObj: makeProcess(), log: makeLog() });
 const failLog = () => {
   throw Error("logger failed");

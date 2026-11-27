@@ -2,7 +2,12 @@ import { expect, test, jest } from "@jest/globals";
 import registerSignals from "../../../src/signals/index.mjs";
 
 test("cleans up process listeners idempotently", () => {
-  const processObj = { on: jest.fn(), off: jest.fn(), exit: jest.fn() };
+  const processObj = {
+    on: jest.fn(),
+    off: jest.fn(),
+    listeners: jest.fn(() => []),
+    exit: jest.fn(),
+  };
   const registration = registerSignals({ processObj, log: makeLog(), signals: ["SIGTERM"] });
   registration.removeHandlers();
   registration.removeHandlers();
@@ -35,6 +40,7 @@ test("keeps cleanup retryable when process listener removal throws", () => {
     off: jest.fn().mockImplementationOnce(() => {
       throw new Error("listener removal failed");
     }),
+    listeners: jest.fn(() => []),
     exit: jest.fn(),
   };
   const registration = registerSignals({ processObj, log: makeLog(), signals: ["SIGTERM"] });
@@ -89,7 +95,12 @@ test("keeps the first cleanup error when multiple removals fail", () => {
   expect(registration.removed).toBe(true);
 });
 
-const makeProcess = () => ({ on: jest.fn(), off: jest.fn(), exit: jest.fn() });
+const makeProcess = () => ({
+  on: jest.fn(),
+  off: jest.fn(),
+  listeners: jest.fn(() => []),
+  exit: jest.fn(),
+});
 const makeLog = () => ({ debug: jest.fn(), warn: jest.fn(), error: jest.fn() });
 
 test("keeps remaining handlers inactive when cleanup fails", () => {
@@ -147,7 +158,7 @@ test("does not run hooks through a removed API", async () => {
 });
 
 test("allows re-registration after cleanup", () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const first = registerSignals({ processObj, log: makeLog(), signals: [] });
   expect(() => first.removeHandlers()).not.toThrow();
   const second = registerSignals({ processObj, log: makeLog(), signals: [] });
@@ -155,7 +166,7 @@ test("allows re-registration after cleanup", () => {
 });
 
 test("supports process objects without exit", async () => {
-  const processObj = { on: jest.fn(), off: jest.fn() };
+  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
   const registration = registerSignals({ processObj, log: makeLog(), signals: [] });
   await registration.shutdown("SIGTERM");
   registration.removeHandlers();

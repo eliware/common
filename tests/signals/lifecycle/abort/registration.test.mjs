@@ -92,7 +92,12 @@ test("preserves abort cleanup errors when process cleanup also fails", () => {
 });
 
 test("removes public registrations when the signal aborts", () => {
-  const processObj = { on: jest.fn(), off: jest.fn(), exit: jest.fn() };
+  const processObj = {
+    on: jest.fn(),
+    off: jest.fn(),
+    listeners: jest.fn(() => []),
+    exit: jest.fn(),
+  };
   const controller = new AbortController();
   const registration = registerSignals({
     processObj,
@@ -105,7 +110,12 @@ test("removes public registrations when the signal aborts", () => {
 });
 
 test("removes public registrations for an already aborted signal", () => {
-  const processObj = { on: jest.fn(), off: jest.fn(), exit: jest.fn() };
+  const processObj = {
+    on: jest.fn(),
+    off: jest.fn(),
+    listeners: jest.fn(() => []),
+    exit: jest.fn(),
+  };
   const controller = new AbortController();
   controller.abort();
   const registration = registerSignals({
@@ -118,7 +128,12 @@ test("removes public registrations for an already aborted signal", () => {
 });
 
 test("allows re-registration after an already aborted signal", () => {
-  const processObj = { on: jest.fn(), off: jest.fn(), exit: jest.fn() };
+  const processObj = {
+    on: jest.fn(),
+    off: jest.fn(),
+    listeners: jest.fn(() => []),
+    exit: jest.fn(),
+  };
   const controller = new AbortController();
   controller.abort();
   const removedRegistration = registerSignals({

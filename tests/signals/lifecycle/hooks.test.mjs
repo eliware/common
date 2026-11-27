@@ -22,7 +22,12 @@ test("runs hooks in order and continues after failures", async () => {
 });
 
 test("allows a hook to await shutdown during beforeExit", async () => {
-  const processObj = { on: jest.fn(), off: jest.fn(), exit: jest.fn() };
+  const processObj = {
+    on: jest.fn(),
+    off: jest.fn(),
+    listeners: jest.fn(() => []),
+    exit: jest.fn(),
+  };
   const log = { debug: jest.fn(), warn: jest.fn(), error: jest.fn() };
   let registration;
   const hook = jest.fn(async () => registration.shutdown());

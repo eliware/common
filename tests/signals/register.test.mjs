@@ -3,7 +3,12 @@ import { jest, test, expect, beforeEach, describe } from "@jest/globals";
 
 const registerSignalsDefault = registerSignalsNamed;
 
-const makeProcess = () => ({ on: jest.fn(), off: jest.fn(), exit: jest.fn() });
+const makeProcess = () => ({
+  on: jest.fn(),
+  off: jest.fn(),
+  listeners: jest.fn(() => []),
+  exit: jest.fn(),
+});
 const makeLog = () => ({ debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() });
 const handler = (processObj, event) => processObj.on.mock.calls.find(([name]) => name === event)[1];
 

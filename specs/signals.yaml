@@ -5,6 +5,7 @@ directives:
     dos:
       - Provide a native ESM API for process signal handling and graceful shutdown.
       - Accept an event source with on, off, and listeners methods, a logger, and shutdown options.
+      - Verify that off removes each registered handler before marking cleanup complete.
       - Run shutdown functions in order and continue after each function error.
       - Remove registered handlers when the supplied AbortSignal aborts.
       - Remove attempted handlers when listener setup fails.

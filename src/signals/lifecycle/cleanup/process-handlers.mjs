@@ -9,17 +9,16 @@ function removeProcessHandlers({
 }) {
   deactivate();
   let removalError;
-  for (const [name, listener] of listeners) {
+  const handlers = [...listeners, ["beforeExit", onBeforeExit]];
+  for (const [name, listener] of handlers) {
     try {
       processObj.off(name, listener);
+      if (processObj.listeners(name).includes(listener)) {
+        throw new Error(`processObj.off did not remove the ${name} listener`);
+      }
     } catch (error) {
       removalError ??= error;
     }
-  }
-  try {
-    processObj.off("beforeExit", onBeforeExit);
-  } catch (error) {
-    removalError ??= error;
   }
   if (removalError) throw removalError;
   clearRegistration(processObj, deleteRegistration);

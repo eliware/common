@@ -2,6 +2,7 @@ export type NodeSignal = string;
 export interface ProcessLike {
   on(event: string, listener: (...args: any[]) => void): unknown;
   off(event: string, listener: (...args: any[]) => void): unknown;
+  listeners(event: string): Array<(...args: any[]) => void>;
   exit?(code?: number): unknown;
 }
 export interface SignalsLogger {

@@ -1,7 +1,13 @@
 import validateRegistrationOptions from "../../../../src/signals/lifecycle/validation/registration-options.mjs";
 
 const logger = { debug() {}, error() {}, warn() {} };
-const processObj = { on() {}, off() {} };
+const processObj = {
+  on() {},
+  off() {},
+  listeners() {
+    return [];
+  },
+};
 
 test("rejects invalid registration inputs before setup", () => {
   expect(() => validateRegistrationOptions(null)).toThrow("options must be an object");

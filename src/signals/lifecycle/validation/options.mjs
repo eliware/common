@@ -5,6 +5,9 @@ const validateOptions = ({ processObj, shutdownHook, signal }) => {
   if (typeof processObj.off !== "function") {
     throw new TypeError("processObj.off must be a function");
   }
+  if (typeof processObj.listeners !== "function") {
+    throw new TypeError("processObj.listeners must be a function");
+  }
   if (shutdownHook !== undefined && typeof shutdownHook !== "function") {
     throw new TypeError("shutdownHook must be a function");
   }
