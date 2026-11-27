@@ -52,6 +52,28 @@ test("collapses duplicate names from Headers-like inputs after redacting each va
   expect(redactHeaders(headers)).toEqual({ authorization: "[REDACTED]" });
 });
 
+test("uses the last nonsensitive duplicate value", () => {
+  const headers = {
+    *entries() {
+      yield ["x-token", "secret"];
+      yield ["X-Token", "safe value"];
+    },
+  };
+
+  expect(redactHeaders(headers)).toEqual({ "x-token": "safe value" });
+});
+
+test("keeps redaction when duplicate sensitive values share a name", () => {
+  const headers = {
+    *entries() {
+      yield ["authorization", "first secret"];
+      yield ["Authorization", "second secret"];
+    },
+  };
+
+  expect(redactHeaders(headers)).toEqual({ authorization: "[REDACTED]" });
+});
+
 test("matches configured header names without case sensitivity for iterable input", () => {
   const headers = {
     *entries() {

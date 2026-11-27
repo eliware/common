@@ -25,7 +25,49 @@ test("keeps cleanup retryable when process listener removal throws", () => {
 
   registration.removeHandlers();
   expect(registration.removed).toBe(true);
+  expect(processObj.off).toHaveBeenCalledTimes(4);
+});
+
+test("continues removing listeners after one removal fails", () => {
+  const processObj = makeProcess();
+  processObj.off.mockImplementationOnce(() => {
+    throw new Error("listener removal failed");
+  });
+  const registration = registerSignals({
+    processObj,
+    log: makeLog(),
+    signals: ["SIGTERM", "SIGINT"],
+  });
+
+  expect(() => registration.removeHandlers()).toThrow("listener removal failed");
   expect(processObj.off).toHaveBeenCalledTimes(3);
+  expect(registration.removed).toBe(false);
+
+  registration.removeHandlers();
+  expect(registration.removed).toBe(true);
+  expect(processObj.off).toHaveBeenCalledTimes(6);
+});
+
+test("keeps the first cleanup error when multiple removals fail", () => {
+  const processObj = makeProcess();
+  processObj.off
+    .mockImplementationOnce(() => {
+      throw new Error("first removal failed");
+    })
+    .mockImplementationOnce(() => undefined)
+    .mockImplementationOnce(() => {
+      throw new Error("last removal failed");
+    });
+  const registration = registerSignals({
+    processObj,
+    log: makeLog(),
+    signals: ["SIGTERM", "SIGINT"],
+  });
+
+  expect(() => registration.removeHandlers()).toThrow("first removal failed");
+  expect(processObj.off).toHaveBeenCalledTimes(3);
+  registration.removeHandlers();
+  expect(registration.removed).toBe(true);
 });
 
 const makeProcess = () => ({ on: jest.fn(), off: jest.fn(), exit: jest.fn() });

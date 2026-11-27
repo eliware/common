@@ -67,7 +67,7 @@ Header names match without regard to case.
 
 - Plain objects keep their header names and replace sensitive values.
 - Pair arrays keep duplicate names and return an array.
-- `entries()` inputs return lowercase names. The last value wins for duplicate names.
+- `entries()` inputs return lowercase names. The last value wins unless an earlier value was redacted.
 - Malformed pairs are skipped while valid pairs remain.
 - Unreadable iterables return an empty array.
 

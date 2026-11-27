@@ -10,7 +10,7 @@ export type ProcessLike = {
   on(event: ProcessEvent, listener: ProcessListener): unknown;
   off(event: ProcessEvent, listener: ProcessListener): unknown;
   listeners(event: ProcessEvent): ProcessListener[];
-  once?(event: ProcessEvent, listener: ProcessListener): unknown;
+  once?(event: ProcessEvent, listener: (...args: any[]) => void): unknown;
 };
 export interface RegisterHandlersOptions {
   processObj?: ProcessLike;

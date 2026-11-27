@@ -20,7 +20,13 @@ function redactEntries(entries, type, options) {
 
   if (type !== "entries") return redactedEntries;
   const byName = new Map();
-  for (const [key, value] of redactedEntries) byName.set(key.toLowerCase(), value);
+  const redactedNames = new Set();
+  for (const [key, value] of redactedEntries) {
+    const name = key.toLowerCase();
+    byName.set(name, value);
+    if (value === "[REDACTED]") redactedNames.add(name);
+  }
+  for (const name of redactedNames) byName.set(name, "[REDACTED]");
   return Object.fromEntries(byName);
 }
 
