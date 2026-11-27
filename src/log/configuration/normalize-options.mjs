@@ -7,7 +7,7 @@ const normalizeLoggerOptions = ({ level, transports, format, timestamp, keys }) 
     transports: configuredTransports,
     format,
     timestamp,
-    redact: { keys: keys === undefined ? [] : keys },
+    redact: keys === undefined ? {} : { keys },
   };
 };
 

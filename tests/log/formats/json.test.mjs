@@ -16,6 +16,19 @@ test("configures JSON output and redaction", async () => {
   expect(JSON.parse(output.trim()).secret).toBe("[REDACTED]");
 });
 
+test("redacts standard sensitive keys when no keys are configured", async () => {
+  const stream = new PassThrough();
+  const outputReady = new Promise((resolve) => stream.once("data", resolve));
+  createLogger({
+    format: "json",
+    transports: [new winston.transports.Stream({ stream })],
+  }).info("message", { token: "token-secret", password: "password-secret" });
+  const record = JSON.parse((await outputReady).toString().trim());
+
+  expect(record.token).toBe("[REDACTED]");
+  expect(record.password).toBe("[REDACTED]");
+});
+
 test("emits JSON metadata with redaction and timestamps", async () => {
   const stream = new PassThrough();
   const outputReady = new Promise((resolve) => stream.once("data", resolve));

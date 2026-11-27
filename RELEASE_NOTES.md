@@ -24,6 +24,7 @@
 - Make error registration state read-only at runtime.
 - Keep redacted duplicate headers and retry all signal listener removals after a failure.
 - Align the optional error process `once()` type with Node.js listener signatures.
+- Redact standard sensitive metadata keys when logger callers omit custom keys.
 
 ## 15.0.1 — 2026-10-26
 

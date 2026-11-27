@@ -141,6 +141,17 @@ test("redacts configured secrets that cross the input limit", () => {
   expect(output).toHaveLength(50);
 });
 
+test("does not expose a configured secret that crosses a short input limit", () => {
+  const output = redactText("1234567SECRET", {
+    maxOutputLength: 8,
+    secrets: ["SECRET"],
+  });
+
+  expect(output).toBe("…");
+  expect(output).not.toContain("SECRET");
+  expect(output).not.toContain("1234567S");
+});
+
 test("keeps complete configured secrets after built-in rules shorten the prefix", () => {
   const secret = "SECRET_VALUE_12345";
   const keyMaterial = "-----BEGIN PRIVATE KEY-----x-----END PRIVATE KEY-----";

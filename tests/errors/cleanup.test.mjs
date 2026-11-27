@@ -103,6 +103,36 @@ test("retries abort-listener removal after handler cleanup succeeds", () => {
   expect(signal.removeEventListener).toHaveBeenCalledTimes(2);
 });
 
+test("keeps cleanup registered until a persistent abort removal failure clears", () => {
+  const signal = {
+    aborted: false,
+    addEventListener: jest.fn(),
+    removeEventListener: jest.fn(() => {
+      throw Error("abort remove");
+    }),
+  };
+  const processObj = createProcessEventSource();
+  const options = {
+    processObj,
+    log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },
+    signal,
+    events: ["warning"],
+  };
+  const registration = registerHandlers(options);
+
+  expect(() => registration.removeHandlers()).toThrow("abort remove");
+  expect(() => registration.removeHandlers()).toThrow("abort remove");
+  expect(registerHandlers(options)).toBe(registration);
+  expect(processObj.off).toHaveBeenCalledTimes(1);
+  expect(registration.removed).toBe(false);
+
+  signal.removeEventListener.mockImplementation(() => {});
+  registration.removeHandlers();
+
+  expect(registration.removed).toBe(true);
+  expect(processObj.off).toHaveBeenCalledTimes(1);
+});
+
 test("ignores repeated cleanup calls", () => {
   const processObj = createProcessEventSource();
   const registration = registerHandlers({

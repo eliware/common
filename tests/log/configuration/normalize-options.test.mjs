@@ -18,5 +18,5 @@ test("handles omitted redaction keys", () => {
   expect(
     normalizeLoggerOptions({ level: "info", transports: [], format: "text", timestamp: false })
       .redact,
-  ).toEqual({ keys: [] });
+  ).toEqual({});
 });

@@ -8,7 +8,7 @@ const createLogger = ({
   transports,
   format = "text",
   timestamp = false,
-  keys = [],
+  keys,
 } = {}) => {
   const options = normalizeLoggerOptions({ level, transports, format, timestamp, keys });
   validateLoggerOptions(options);

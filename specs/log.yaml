@@ -8,6 +8,8 @@ directives:
       - Put primitive and array metadata in a value field.
       - Reject unsupported options with TypeErrors.
       - Redact metadata fields that match configured sensitive keys.
+      - Use standard sensitive key names when callers omit keys.
+      - Replace standard sensitive key names when callers supply keys.
       - Serialize errors, BigInts, primitives, arrays, cycles, and hostile values safely.
       - Keep secrets out of serialized log output when configured redaction rules match.
     donts:
