@@ -3,7 +3,10 @@ import createHandlerRemoval from "../../src/errors/handler-removal.mjs";
 
 test("removes selected handlers and skips handlers that already detached", () => {
   const handler = jest.fn();
-  const processObj = { off: jest.fn(), listeners: jest.fn(() => []) };
+  const processObj = {
+    off: jest.fn(),
+    listeners: jest.fn().mockReturnValueOnce([handler]).mockReturnValueOnce([]),
+  };
   const removeHandlers = createHandlerRemoval({
     processObj,
     remove: "off",
@@ -17,6 +20,8 @@ test("removes selected handlers and skips handlers that already detached", () =>
 });
 
 test("retries failed removals and skips successful removals", () => {
+  const warning = jest.fn();
+  const uncaughtException = jest.fn();
   const processObj = {
     off: jest
       .fn()
@@ -24,13 +29,19 @@ test("retries failed removals and skips successful removals", () => {
       .mockImplementationOnce(() => {
         throw Error("remove");
       }),
-    listeners: jest.fn(() => []),
+    listeners: jest
+      .fn()
+      .mockReturnValueOnce([warning])
+      .mockReturnValueOnce([])
+      .mockReturnValueOnce([uncaughtException])
+      .mockReturnValueOnce([uncaughtException])
+      .mockReturnValueOnce([]),
   };
   const removeHandlers = createHandlerRemoval({
     processObj,
     remove: "off",
     selected: ["warning", "uncaughtException"],
-    handlers: { warning: jest.fn(), uncaughtException: jest.fn() },
+    handlers: { warning, uncaughtException },
     detachedEvents: new Set(),
   });
   expect(removeHandlers).toThrow("remove");
@@ -39,15 +50,20 @@ test("retries failed removals and skips successful removals", () => {
 });
 
 test("retries removals that return false", () => {
+  const handler = jest.fn();
   const processObj = {
     off: jest.fn().mockReturnValueOnce(false),
-    listeners: jest.fn(() => []),
+    listeners: jest
+      .fn()
+      .mockReturnValueOnce([handler])
+      .mockReturnValueOnce([handler])
+      .mockReturnValueOnce([]),
   };
   const removeHandlers = createHandlerRemoval({
     processObj,
     remove: "off",
     selected: ["warning"],
-    handlers: { warning: jest.fn() },
+    handlers: { warning: handler },
     detachedEvents: new Set(),
   });
   expect(removeHandlers).toThrow("processObj rejected removal for warning");
@@ -56,17 +72,22 @@ test("retries removals that return false", () => {
 });
 
 test("retries removals that throw undefined", () => {
+  const handler = jest.fn();
   const processObj = {
     off: jest.fn().mockImplementationOnce(() => {
       throw undefined;
     }),
-    listeners: jest.fn(() => []),
+    listeners: jest
+      .fn()
+      .mockReturnValueOnce([handler])
+      .mockReturnValueOnce([handler])
+      .mockReturnValueOnce([]),
   };
   const removeHandlers = createHandlerRemoval({
     processObj,
     remove: "off",
     selected: ["warning"],
-    handlers: { warning: jest.fn() },
+    handlers: { warning: handler },
     detachedEvents: new Set(),
   });
   let didThrow = false;
@@ -82,6 +103,8 @@ test("retries removals that throw undefined", () => {
 });
 
 test("throws the first error after it attempts every removal", () => {
+  const warning = jest.fn();
+  const uncaughtException = jest.fn();
   const processObj = {
     off: jest
       .fn()
@@ -91,13 +114,13 @@ test("throws the first error after it attempts every removal", () => {
       .mockImplementationOnce(() => {
         throw Error("second");
       }),
-    listeners: jest.fn(() => []),
+    listeners: jest.fn((event) => [event === "warning" ? warning : uncaughtException]),
   };
   const removeHandlers = createHandlerRemoval({
     processObj,
     remove: "off",
     selected: ["warning", "uncaughtException"],
-    handlers: { warning: jest.fn(), uncaughtException: jest.fn() },
+    handlers: { warning, uncaughtException },
     detachedEvents: new Set(),
   });
   expect(removeHandlers).toThrow("first");

@@ -7,6 +7,7 @@ function rollbackRegistration({
   processObj,
   remove,
   handlers,
+  detachedEvents = new Set(),
   registration,
   registrations,
 }) {
@@ -16,8 +17,11 @@ function rollbackRegistration({
     events: attachedEvents,
     handlers,
     shouldSkip: () => false,
-    markRemoved: () => {},
+    markRemoved: (event) => detachedEvents.add(event),
   });
+  for (const event of Object.keys(handlers)) {
+    if (!attachedEvents.has(event)) detachedEvents.add(event);
+  }
   if (rollbackFailed) {
     registration.ready = true;
     registrations.set(processObj, registration);

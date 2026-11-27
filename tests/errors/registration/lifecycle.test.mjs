@@ -1,5 +1,6 @@
 import { jest } from "@jest/globals";
 import registerHandlers from "../../../src/errors/registration.mjs";
+import createProcessEventSource from "../../../test-fixtures/process-event-source.mjs";
 
 const log = () => ({ debug: jest.fn(), error: jest.fn(), warn: jest.fn() });
 
@@ -20,7 +21,7 @@ test("retains setup cleanup failures as secondary diagnostics", () => {
   let error;
   try {
     registerHandlers({
-      processObj: { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) },
+      processObj: createProcessEventSource(),
       log: logger,
       signal,
     });
@@ -32,12 +33,8 @@ test("retains setup cleanup failures as secondary diagnostics", () => {
 });
 
 test("is idempotent and supports once listeners", () => {
-  const processObj = {
-    on: jest.fn(),
-    once: jest.fn(),
-    off: jest.fn(),
-    listeners: jest.fn(() => []),
-  };
+  const processObj = createProcessEventSource();
+  processObj.once = jest.fn((event, handler) => processObj.attach(event, handler));
   const first = registerHandlers({
     processObj,
     log: log(),
@@ -56,7 +53,7 @@ test("is idempotent and supports once listeners", () => {
 });
 
 test("rejects reentrant registration while setup is incomplete", () => {
-  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
+  const processObj = createProcessEventSource();
   processObj.on.mockImplementationOnce(() => registerHandlers({ processObj, log: log() }));
   expect(() => registerHandlers({ processObj, log: log(), events: ["warning"] })).toThrow(
     "registration setup is incomplete",
@@ -64,16 +61,13 @@ test("rejects reentrant registration while setup is incomplete", () => {
 });
 
 test("rolls back partial registration and logger failure", () => {
-  const processObj = {
-    on: jest
-      .fn()
-      .mockImplementationOnce(() => {})
-      .mockImplementationOnce(() => {
-        throw Error("add");
-      }),
-    off: jest.fn(),
-    listeners: jest.fn(() => []),
-  };
+  const processObj = createProcessEventSource();
+  processObj.on
+    .mockImplementationOnce((event, handler) => processObj.attach(event, handler))
+    .mockImplementationOnce((event, handler) => {
+      processObj.attach(event, handler);
+      throw Error("add");
+    });
   expect(() => registerHandlers({ processObj, log: log() })).toThrow("add");
   const logger = {
     ...log(),
@@ -83,7 +77,7 @@ test("rolls back partial registration and logger failure", () => {
   };
   expect(() =>
     registerHandlers({
-      processObj: { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) },
+      processObj: createProcessEventSource(),
       log: logger,
       events: ["warning"],
     }),
@@ -91,18 +85,16 @@ test("rolls back partial registration and logger failure", () => {
 });
 
 test("preserves failed rollback state and avoids orphan handlers", () => {
-  const processObj = {
-    on: jest
-      .fn()
-      .mockImplementationOnce(() => {})
-      .mockImplementationOnce(() => {
-        throw Error("add");
-      }),
-    off: jest.fn(() => {
-      throw Error("remove");
-    }),
-    listeners: jest.fn(() => []),
-  };
+  const processObj = createProcessEventSource();
+  processObj.on
+    .mockImplementationOnce((event, handler) => processObj.attach(event, handler))
+    .mockImplementationOnce((event, handler) => {
+      processObj.attach(event, handler);
+      throw Error("add");
+    });
+  processObj.off.mockImplementation(() => {
+    throw Error("remove");
+  });
   expect(() => registerHandlers({ processObj, log: log() })).toThrow("add");
   expect(processObj.off).toHaveBeenCalledTimes(2);
   const retry = registerHandlers({ processObj, log: log(), events: ["warning"] });
@@ -111,21 +103,16 @@ test("preserves failed rollback state and avoids orphan handlers", () => {
 });
 
 test("exposes a recovery handle when rollback fails", () => {
-  const processObj = {
-    on: jest
-      .fn()
-      .mockImplementationOnce(() => {})
-      .mockImplementationOnce(() => {
-        throw Error("add");
-      }),
-    off: jest
-      .fn()
-      .mockImplementationOnce(() => {
-        throw Error("remove");
-      })
-      .mockImplementation(() => {}),
-    listeners: jest.fn(() => []),
-  };
+  const processObj = createProcessEventSource();
+  processObj.on
+    .mockImplementationOnce((event, handler) => processObj.attach(event, handler))
+    .mockImplementationOnce((event, handler) => {
+      processObj.attach(event, handler);
+      throw Error("add");
+    });
+  processObj.off.mockImplementationOnce(() => {
+    throw Error("remove");
+  });
   let error;
   try {
     registerHandlers({ processObj, log: log() });
@@ -140,7 +127,7 @@ test("exposes a recovery handle when rollback fails", () => {
 });
 
 test("rejects invalid signal setup before attaching process handlers", () => {
-  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
+  const processObj = createProcessEventSource();
   expect(() => registerHandlers({ processObj, log: log(), signal: {} })).toThrow(
     "signal must provide addEventListener",
   );
@@ -149,13 +136,10 @@ test("rejects invalid signal setup before attaching process handlers", () => {
 });
 
 test("preserves logger failures when rollback also fails", () => {
-  const processObj = {
-    on: jest.fn(),
-    off: jest.fn(() => {
-      throw Error("remove");
-    }),
-    listeners: jest.fn(() => []),
-  };
+  const processObj = createProcessEventSource();
+  processObj.off.mockImplementation(() => {
+    throw Error("remove");
+  });
   const logger = {
     ...log(),
     debug: jest.fn(() => {

@@ -18,7 +18,12 @@ function inspectErrorFields(error, entries, keys, maxKeys = Infinity) {
         truncated = true;
         continue;
       }
-      value = error[key];
+      try {
+        value = error[key];
+      } catch {
+        truncated = true;
+        continue;
+      }
       retained++;
     }
     if (key === "stack" && !value) continue;

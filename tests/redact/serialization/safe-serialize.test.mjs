@@ -128,7 +128,7 @@ test.each([Infinity, -Infinity, Number.NaN])(
   },
 );
 
-test("returns a safe fallback when a special object throws during serialization", () => {
+test("preserves readable error fields when a standard getter throws", () => {
   expect(
     safeSerialize(
       new Proxy(new Error("blocked"), {
@@ -138,7 +138,7 @@ test("returns a safe fallback when a special object throws during serialization"
         },
       }),
     ),
-  ).toBe("[UNSERIALIZABLE]");
+  ).toMatchObject({ message: "blocked", __truncated: "[TRUNCATED]" });
 });
 
 test("returns the unserializable fallback when an array item cannot be read", () => {

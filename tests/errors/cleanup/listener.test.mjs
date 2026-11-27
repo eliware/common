@@ -3,7 +3,10 @@ import removeProcessListener from "../../../src/errors/cleanup/listener.mjs";
 
 test("removes the selected process listener", () => {
   const handler = jest.fn();
-  const processObj = { off: jest.fn(), listeners: jest.fn(() => []) };
+  const processObj = {
+    off: jest.fn(),
+    listeners: jest.fn().mockReturnValueOnce([handler]).mockReturnValueOnce([]),
+  };
 
   removeProcessListener({ processObj, remove: "off", event: "warning", handler });
 
@@ -11,10 +14,11 @@ test("removes the selected process listener", () => {
 });
 
 test("rejects removals that return false", () => {
-  const processObj = { off: jest.fn(() => false) };
+  const handler = jest.fn();
+  const processObj = { off: jest.fn(() => false), listeners: jest.fn(() => [handler]) };
 
   expect(() =>
-    removeProcessListener({ processObj, remove: "off", event: "warning", handler: jest.fn() }),
+    removeProcessListener({ processObj, remove: "off", event: "warning", handler }),
   ).toThrow("processObj rejected removal for warning");
 });
 
@@ -28,10 +32,14 @@ test("rejects removals that leave the listener attached", () => {
 });
 
 test("accepts removals after listener inspection confirms detachment", () => {
-  const processObj = { off: jest.fn(), listeners: jest.fn(() => []) };
+  const handler = jest.fn();
+  const processObj = {
+    off: jest.fn(),
+    listeners: jest.fn().mockReturnValueOnce([handler]).mockReturnValueOnce([]),
+  };
 
   expect(
-    removeProcessListener({ processObj, remove: "off", event: "warning", handler: jest.fn() }),
+    removeProcessListener({ processObj, remove: "off", event: "warning", handler }),
   ).toBeUndefined();
 });
 
@@ -40,5 +48,17 @@ test("rejects invalid listener inspection results", () => {
 
   expect(() =>
     removeProcessListener({ processObj, remove: "off", event: "warning", handler: jest.fn() }),
+  ).toThrow("processObj.listeners must return an array");
+});
+
+test("rejects invalid listener inspection after removal", () => {
+  const handler = jest.fn();
+  const processObj = {
+    off: jest.fn(),
+    listeners: jest.fn().mockReturnValueOnce([handler]).mockReturnValueOnce(undefined),
+  };
+
+  expect(() =>
+    removeProcessListener({ processObj, remove: "off", event: "warning", handler }),
   ).toThrow("processObj.listeners must return an array");
 });

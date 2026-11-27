@@ -54,6 +54,7 @@ function registerHandlers({
     remove,
     selected,
     handlers,
+    detachedEvents,
     addedEvents,
     registration,
     registrations,

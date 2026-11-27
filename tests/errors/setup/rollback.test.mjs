@@ -1,11 +1,13 @@
 import { jest } from "@jest/globals";
 import rollbackRegistration from "../../../src/errors/setup/rollback.mjs";
+import createProcessEventSource from "../../../test-fixtures/process-event-source.mjs";
 
 test("removes attached listeners and clears successful registrations", () => {
-  const processObj = { off: jest.fn(), listeners: jest.fn(() => []) };
+  const processObj = createProcessEventSource();
   const registration = { ready: false };
   const registrations = new WeakMap([[processObj, registration]]);
   const handler = () => {};
+  processObj.attach("warning", handler);
   const result = rollbackRegistration({
     error: Error("setup"),
     attachedEvents: new Set(["warning"]),
@@ -23,11 +25,12 @@ test("removes attached listeners and clears successful registrations", () => {
 test("retains a registration when listener rollback fails", () => {
   const primary = Error("setup");
   const cleanup = Error("cleanup");
-  const processObj = {
-    off: jest.fn(() => {
-      throw cleanup;
-    }),
-  };
+  const processObj = createProcessEventSource();
+  const handler = jest.fn();
+  processObj.attach("warning", handler);
+  processObj.off.mockImplementation(() => {
+    throw cleanup;
+  });
   const registration = { ready: false };
   const registrations = new WeakMap([[processObj, registration]]);
   const result = rollbackRegistration({
@@ -35,7 +38,7 @@ test("retains a registration when listener rollback fails", () => {
     attachedEvents: new Set(["warning"]),
     processObj,
     remove: "off",
-    handlers: { warning: () => {} },
+    handlers: { warning: handler },
     registration,
     registrations,
   });
@@ -48,7 +51,10 @@ test("retains a registration when listener rollback fails", () => {
 
 test("retains a registration when listener rollback returns false", () => {
   const primary = Error("setup");
-  const processObj = { off: jest.fn().mockReturnValue(false) };
+  const processObj = createProcessEventSource();
+  const handler = jest.fn();
+  processObj.attach("warning", handler);
+  processObj.off.mockReturnValue(false);
   const registration = { ready: false };
   const registrations = new WeakMap([[processObj, registration]]);
   rollbackRegistration({
@@ -56,7 +62,7 @@ test("retains a registration when listener rollback returns false", () => {
     attachedEvents: new Set(["warning"]),
     processObj,
     remove: "off",
-    handlers: { warning: jest.fn() },
+    handlers: { warning: handler },
     registration,
     registrations,
   });
@@ -67,11 +73,12 @@ test("retains a registration when listener rollback returns false", () => {
 });
 
 test("retains a registration when rollback throws undefined", () => {
-  const processObj = {
-    off: jest.fn(() => {
-      throw undefined;
-    }),
-  };
+  const processObj = createProcessEventSource();
+  const handler = jest.fn();
+  processObj.attach("warning", handler);
+  processObj.off.mockImplementation(() => {
+    throw undefined;
+  });
   const registration = { ready: false };
   const registrations = new WeakMap([[processObj, registration]]);
   rollbackRegistration({
@@ -79,7 +86,7 @@ test("retains a registration when rollback throws undefined", () => {
     attachedEvents: new Set(["warning"]),
     processObj,
     remove: "off",
-    handlers: { warning: jest.fn() },
+    handlers: { warning: handler },
     registration,
     registrations,
   });

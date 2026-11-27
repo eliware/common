@@ -3,7 +3,10 @@ import removeAttachedHandlers from "../../../src/errors/cleanup/attached-handler
 
 test("skips selected handlers and records removed events", () => {
   const handler = jest.fn();
-  const processObj = { off: jest.fn(), listeners: jest.fn(() => []) };
+  const processObj = {
+    off: jest.fn(),
+    listeners: jest.fn().mockReturnValueOnce([handler]).mockReturnValueOnce([]),
+  };
   const removedEvents = new Set();
   const result = removeAttachedHandlers({
     processObj,
@@ -22,6 +25,8 @@ test("skips selected handlers and records removed events", () => {
 
 test("attempts all events and returns the first failure", () => {
   const first = Error("first removal");
+  const warning = jest.fn();
+  const uncaughtException = jest.fn();
   const processObj = {
     off: jest
       .fn()
@@ -31,12 +36,13 @@ test("attempts all events and returns the first failure", () => {
       .mockImplementationOnce(() => {
         throw Error("second removal");
       }),
+    listeners: jest.fn((event) => [event === "warning" ? warning : uncaughtException]),
   };
   const result = removeAttachedHandlers({
     processObj,
     remove: "off",
     events: ["warning", "uncaughtException"],
-    handlers: { warning: jest.fn(), uncaughtException: jest.fn() },
+    handlers: { warning, uncaughtException },
     shouldSkip: () => false,
     markRemoved: jest.fn(),
   });

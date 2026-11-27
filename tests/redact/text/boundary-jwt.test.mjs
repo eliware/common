@@ -13,3 +13,10 @@ test("leaves JWTs outside the output boundary unchanged", () => {
     redacted: false,
   });
 });
+
+test("replaces a JWT prefix when the scan ends before its boundary", () => {
+  expect(redactJwtAtBoundary("prefix eyJabcde.payload", 20, true)).toEqual({
+    output: `prefix ${boundedJwtMarker}`,
+    redacted: true,
+  });
+});

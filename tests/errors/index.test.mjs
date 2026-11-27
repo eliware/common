@@ -3,12 +3,13 @@ import registerHandlers, {
   defaultEvents,
   registerHandlers as namedRegisterHandlers,
 } from "../../src/errors/index.mjs";
+import createProcessEventSource from "../../test-fixtures/process-event-source.mjs";
 
 test("exposes the same named and default public API", () => {
   expect(registerHandlers).toBe(namedRegisterHandlers);
   expect(defaultEvents).toEqual(["uncaughtException", "unhandledRejection", "warning"]);
   expect(Object.isFrozen(defaultEvents)).toBe(true);
-  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
+  const processObj = createProcessEventSource();
   const registration = registerHandlers({
     processObj,
     log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },
@@ -18,7 +19,7 @@ test("exposes the same named and default public API", () => {
 });
 
 test("preserves existing listeners while registering and cleaning up its own", () => {
-  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
+  const processObj = createProcessEventSource();
   const registration = registerHandlers({
     processObj,
     log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },

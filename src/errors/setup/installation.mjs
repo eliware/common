@@ -6,6 +6,7 @@ function installWithRollback({
   remove,
   selected,
   handlers,
+  detachedEvents,
   addedEvents,
   registration,
   registrations,
@@ -39,6 +40,7 @@ function installWithRollback({
       processObj,
       remove,
       handlers,
+      detachedEvents,
       registration,
       registrations,
     });

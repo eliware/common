@@ -52,7 +52,7 @@ test("returns an empty object when a custom Error property cannot be read", () =
   expect(redactError(error, normalizePolicy(), (value) => value)).toEqual({});
 });
 
-test("returns an empty object when a standard Error field cannot be read", () => {
+test("preserves readable fields when a standard Error field cannot be read", () => {
   const error = new Error("failed");
   Object.defineProperty(error, "name", {
     configurable: true,
@@ -61,7 +61,10 @@ test("returns an empty object when a standard Error field cannot be read", () =>
     },
   });
 
-  expect(redactError(error, normalizePolicy(), (value) => value)).toEqual({});
+  expect(redactError(error, normalizePolicy(), (value) => value)).toMatchObject({
+    message: "failed",
+    __truncated: "[TRUNCATED]",
+  });
 });
 
 test("returns an empty object when an Error child redaction fails", () => {

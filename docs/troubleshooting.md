@@ -37,7 +37,7 @@ Read [Path utilities](paths.md) for helper results.
 
 ## Process handler errors
 
-Pass a process-like object with `on()` and `off()` or `removeListener()`.
+Pass a process-like object with `on()`, `off()`, and `listeners()` methods.
 Pass a logger with the methods required by the selected handler.
 Call `removeHandlers()` when the registration ends.
 Read [Process error handlers](process-errors.md) and [Signal handling](signals.md).

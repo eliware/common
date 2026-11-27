@@ -35,3 +35,19 @@ test("does not read an enumerable Error field beyond maxKeys", () => {
   expect(output).toEqual({ name: "CustomError", __truncated: "[TRUNCATED]" });
   expect(reads).toBe(0);
 });
+
+test("preserves readable Error diagnostics when a standard field getter throws", () => {
+  const error = Object.assign(new Error("failure"), { detail: "visible" });
+  Object.defineProperty(error, "name", {
+    configurable: true,
+    get() {
+      throw new Error("blocked");
+    },
+  });
+
+  const output = copyErrorFields(error, 10, (_key, value) => value);
+
+  expect(output.message).toBe("failure");
+  expect(output.detail).toBe("visible");
+  expect(output.__truncated).toBe("[TRUNCATED]");
+});

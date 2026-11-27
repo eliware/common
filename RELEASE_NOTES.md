@@ -13,6 +13,10 @@
 - Remove process handlers when signal abort listener setup fails.
 - Require `off()` on signal process objects and remove listeners after setup errors.
 - Require error event sources to provide `on()`, `off()`, and `listeners()` for verified cleanup.
+- Preserve readable error fields when a standard getter throws.
+- Redact JWT prefixes that cross the bounded text scan.
+- Check for registered error handlers before cleanup.
+- Accept custom string signal names in TypeScript declarations.
 
 ## 15.0.1 — 2026-10-26
 

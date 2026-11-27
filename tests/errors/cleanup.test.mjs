@@ -1,10 +1,12 @@
 import { jest } from "@jest/globals";
 import createCleanup from "../../src/errors/cleanup.mjs";
 import registerHandlers from "../../src/errors/registration.mjs";
+import createProcessEventSource from "../../test-fixtures/process-event-source.mjs";
 
 test("removes handlers, detaches the abort listener, and clears the registry", () => {
   const handler = jest.fn();
-  const processObj = { off: jest.fn(), listeners: jest.fn(() => []) };
+  const processObj = createProcessEventSource();
+  processObj.attach("warning", handler);
   const registration = { removed: false };
   const registrations = new WeakMap([[processObj, registration]]);
   const signal = { removeEventListener: jest.fn() };
@@ -27,7 +29,7 @@ test("removes handlers, detaches the abort listener, and clears the registry", (
 
 test("removes abort listeners and attempts every removal", () => {
   const controller = new AbortController();
-  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
+  const processObj = createProcessEventSource();
   const remove = jest.spyOn(controller.signal, "removeEventListener");
   const registration = registerHandlers({
     processObj,
@@ -36,13 +38,10 @@ test("removes abort listeners and attempts every removal", () => {
   });
   registration.removeHandlers();
   expect(remove).toHaveBeenCalledWith("abort", expect.any(Function));
-  const failing = {
-    on: jest.fn(),
-    off: jest.fn().mockImplementationOnce(() => {
-      throw Error("remove");
-    }),
-    listeners: jest.fn(() => []),
-  };
+  const failing = createProcessEventSource();
+  failing.off.mockImplementationOnce(() => {
+    throw Error("remove");
+  });
   const failed = registerHandlers({
     processObj: failing,
     log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },
@@ -54,13 +53,10 @@ test("removes abort listeners and attempts every removal", () => {
 });
 
 test("keeps cleanup retryable when a process removal throws undefined", () => {
-  const processObj = {
-    on: jest.fn(),
-    off: jest.fn().mockImplementationOnce(() => {
-      throw undefined;
-    }),
-    listeners: jest.fn(() => []),
-  };
+  const processObj = createProcessEventSource();
+  processObj.off.mockImplementationOnce(() => {
+    throw undefined;
+  });
   const registration = registerHandlers({
     processObj,
     log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },
@@ -81,11 +77,8 @@ test("keeps cleanup retryable when a process removal throws undefined", () => {
 });
 
 test("keeps cleanup retryable when a process removal returns false", () => {
-  const processObj = {
-    on: jest.fn(),
-    off: jest.fn().mockReturnValueOnce(false),
-    listeners: jest.fn(() => []),
-  };
+  const processObj = createProcessEventSource();
+  processObj.off.mockReturnValueOnce(false);
   const registration = registerHandlers({
     processObj,
     log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },
@@ -106,7 +99,7 @@ test("reports abort-listener removal failures after handler cleanup", () => {
       throw Error("abort remove");
     }),
   };
-  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
+  const processObj = createProcessEventSource();
   const registration = registerHandlers({
     processObj,
     log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },
@@ -128,7 +121,7 @@ test("retries abort-listener removal after handler cleanup succeeds", () => {
       })
       .mockImplementation(() => {}),
   };
-  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
+  const processObj = createProcessEventSource();
   const registration = registerHandlers({
     processObj,
     log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },
@@ -146,7 +139,7 @@ test("retries abort-listener removal after handler cleanup succeeds", () => {
 });
 
 test("ignores repeated cleanup calls", () => {
-  const processObj = { on: jest.fn(), off: jest.fn(), listeners: jest.fn(() => []) };
+  const processObj = createProcessEventSource();
   const registration = registerHandlers({
     processObj,
     log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },

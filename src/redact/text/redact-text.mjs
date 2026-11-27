@@ -32,7 +32,11 @@ function redactText(value, options = {}) {
   const lookahead = Math.max(0, ...secrets.map((secret) => secret.length));
   const processingLimit = maxLength + lookahead;
   const boundaryResult = inputTruncated
-    ? redactJwtAtBoundary(input.slice(0, processingLimit), maxLength)
+    ? redactJwtAtBoundary(
+        input.slice(0, processingLimit),
+        maxLength,
+        input.length > processingLimit,
+      )
     : { output: input, redacted: false };
   let output = boundaryResult.output;
   for (const rule of builtInRules) output = rule(output);

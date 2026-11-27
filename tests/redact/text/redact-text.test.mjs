@@ -88,6 +88,16 @@ test("redacts a JWT that crosses a custom text limit", () => {
   expect(output.length).toBeLessThanOrEqual(64);
 });
 
+test("redacts a JWT prefix when the scan ends before the token", () => {
+  const token = `eyJabcde.${"payload".repeat(20)}.signature`;
+  const output = redactText(`${"x".repeat(40)} ${token}`, { maxOutputLength: 64 });
+
+  expect(output).not.toContain("eyJabcde");
+  expect(output).not.toContain("payload");
+  expect(output).toContain("[REDACTED]");
+  expect(output).toContain("[TRUNCATED]");
+});
+
 test.each([9, 11, 20])("keeps JWT boundary output within a %i-character limit", (limit) => {
   const output = redactText("eyJabcde.payload.signature", { maxOutputLength: limit });
 
