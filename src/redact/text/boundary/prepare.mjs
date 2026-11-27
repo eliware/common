@@ -1,14 +1,10 @@
-import normalizeOutputLimit from "../../limits/normalize/output-limit.mjs";
+import prepareBoundaryInput from "./input.mjs";
+import prepareBoundarySecrets from "./secrets.mjs";
 import createBoundaryRedaction from "./redaction.mjs";
 
 function prepareBoundaryRedaction(value, options) {
-  const input = String(value ?? "");
-  const maxLength = normalizeOutputLimit(options.maxOutputLength);
-  const secrets =
-    typeof options.secrets === "string"
-      ? [options.secrets]
-      : [...(options.secrets ?? [])].map(String);
-  const lookahead = Math.max(0, ...secrets.map((secret) => secret.length));
+  const { input, maxLength } = prepareBoundaryInput(value, options.maxOutputLength);
+  const { secrets, lookahead } = prepareBoundarySecrets(options.secrets);
   const processingLimit = maxLength + lookahead;
   return {
     secrets,

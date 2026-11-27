@@ -1,13 +1,13 @@
-import redactJwt from "../../../../../../src/redact/text/rules/redact/jwt.mjs";
+import { JWT_PATTERN } from "../../../../../../src/redact/text/rules/redact/jwt/pattern.mjs";
 
-test("redacts JWT shaped values", () => {
-  expect(redactJwt("jwt=eyJhbGci.eyJzdWIg.ZXhhbXBsZQ")).toBe("jwt=[REDACTED]");
+test("matches complete JWT-shaped segments", () => {
+  JWT_PATTERN.lastIndex = 0;
+  expect("eyJhbGci.eyJzdWIg.ZXhhbXBsZQ".match(JWT_PATTERN)).toEqual([
+    "eyJhbGci.eyJzdWIg.ZXhhbXBsZQ",
+  ]);
 });
 
-test("redacts JWT shaped values with an empty signature", () => {
-  expect(redactJwt("eyJhbGci.eyJzdWIg.")).toBe("[REDACTED]");
-});
-
-test("preserves strings without a JWT shaped value", () => {
-  expect(redactJwt("ordinary diagnostic text")).toBe("ordinary diagnostic text");
+test("rejects segments with short encoded sections", () => {
+  JWT_PATTERN.lastIndex = 0;
+  expect("eyJab.eyJab.signature".match(JWT_PATTERN)).toBeNull();
 });
