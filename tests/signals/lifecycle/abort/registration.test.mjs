@@ -70,45 +70,6 @@ test("preserves abort cleanup errors when process cleanup also fails", () => {
   expect(removeHandlers).toHaveBeenCalledTimes(1);
 });
 
-test("rolls back process handlers when abort listener setup fails", () => {
-  const processObj = { on: jest.fn(), off: jest.fn(), exit: jest.fn() };
-  const signal = {
-    aborted: false,
-    addEventListener: jest.fn(() => {
-      throw new Error("abort setup failed");
-    }),
-    removeEventListener: jest.fn(),
-  };
-
-  expect(() => registerSignals({ processObj, signals: ["SIGTERM"], signal })).toThrow(
-    "abort setup failed",
-  );
-  expect(processObj.off).toHaveBeenCalledTimes(2);
-  expect(signal.removeEventListener).toHaveBeenCalledWith("abort", expect.any(Function));
-
-  registerSignals({ processObj, signals: ["SIGTERM"] });
-  expect(processObj.on).toHaveBeenCalledTimes(4);
-});
-
-test("rolls back process handlers when registration logging fails", () => {
-  const processObj = { on: jest.fn(), off: jest.fn(), exit: jest.fn() };
-  const log = {
-    debug: jest.fn(() => {
-      throw new Error("registration log failed");
-    }),
-    warn: jest.fn(),
-    error: jest.fn(),
-  };
-
-  expect(() => registerSignals({ processObj, log, signals: ["SIGTERM"] })).toThrow(
-    "registration log failed",
-  );
-  expect(processObj.off).toHaveBeenCalledTimes(2);
-
-  registerSignals({ processObj, signals: ["SIGTERM"] });
-  expect(processObj.on).toHaveBeenCalledTimes(4);
-});
-
 test("removes public registrations when the signal aborts", () => {
   const processObj = { on: jest.fn(), off: jest.fn(), exit: jest.fn() };
   const controller = new AbortController();

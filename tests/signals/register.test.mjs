@@ -78,6 +78,35 @@ describe("registerSignals", () => {
     ).toThrow(TypeError);
   });
 
+  test("rolls back process handlers when abort listener setup fails", () => {
+    const signal = {
+      aborted: false,
+      addEventListener: jest.fn(() => {
+        throw new Error("abort setup failed");
+      }),
+      removeEventListener: jest.fn(),
+    };
+    expect(() =>
+      registerSignalsNamed({ processObj: mockProcess, signals: ["SIGTERM"], signal }),
+    ).toThrow("abort setup failed");
+    expect(mockProcess.off).toHaveBeenCalledTimes(2);
+    expect(signal.removeEventListener).toHaveBeenCalledWith("abort", expect.any(Function));
+    registerSignalsNamed({ processObj: mockProcess, signals: ["SIGTERM"] });
+    expect(mockProcess.on).toHaveBeenCalledTimes(4);
+  });
+
+  test("rolls back process handlers when registration logging fails", () => {
+    mocklog.debug.mockImplementation(() => {
+      throw new Error("registration log failed");
+    });
+    expect(() =>
+      registerSignalsNamed({ processObj: mockProcess, log: mocklog, signals: ["SIGTERM"] }),
+    ).toThrow("registration log failed");
+    expect(mockProcess.off).toHaveBeenCalledTimes(2);
+    registerSignalsNamed({ processObj: mockProcess, signals: ["SIGTERM"] });
+    expect(mockProcess.on).toHaveBeenCalledTimes(4);
+  });
+
   test("registers each valid signal once", () => {
     registerSignalsNamed({ processObj: mockProcess, signals: ["SIGTERM", "SIGTERM"] });
     expect(mockProcess.on.mock.calls.map(([name]) => name)).toEqual(["SIGTERM", "beforeExit"]);

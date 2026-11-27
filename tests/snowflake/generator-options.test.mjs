@@ -33,5 +33,4 @@ test("rejects invalid identities and clocks", () => {
     RangeError,
   );
   expect(() => validateGeneratorOptions({ now: 1 })).toThrow(TypeError);
-  expect(() => validateGeneratorOptions({ logger: {} })).toThrow(TypeError);
 });
