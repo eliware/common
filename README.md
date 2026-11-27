@@ -56,7 +56,7 @@ Read the [troubleshooting guide](docs/troubleshooting.md).
 
 ## Security
 
-Read the [redaction API guide](docs/api.md#redaction-apis) before you use sensitive data.
+Read the [redaction and safe serialization guide](docs/redaction.md) before you use sensitive data.
 
 ## API
 

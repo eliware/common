@@ -1,11 +1,11 @@
-import * as fs from "fs";
+import * as fs from "node:fs";
 export { fs };
-export { createLogger, default as log } from "@eliware/log";
+export { createLogger, default as log } from "./log/index.mjs";
 export type {
   LoggerWithConfiguredLevels,
   RedactionOptions,
   SafeSerializedValue,
-} from "@eliware/log";
+} from "./log/index.mjs";
 export {
   path,
   createPathHelpers,
@@ -15,15 +15,15 @@ export {
   resolvePath,
   relativePath,
   fileUrlToPath,
-} from "./path.mjs";
-export type { PathLogger, PathHelpersOptions, PathHelpers } from "@eliware/path";
+} from "./path/index.mjs";
+export type { PathLogger, PathHelpersOptions, PathHelpers } from "./path/index.mjs";
 export {
   createSnowflakeGenerator,
   generate,
   default as snowflake,
   constants,
-} from "@eliware/snowflake";
-export type { SnowflakeGeneratorOptions, SnowflakeConstants } from "@eliware/snowflake";
+} from "./snowflake/index.mjs";
+export type { SnowflakeGeneratorOptions, SnowflakeConstants } from "./snowflake/index.mjs";
 export {
   createPolicy,
   defaultPolicy,
@@ -32,16 +32,16 @@ export {
   redactText,
   replaceLiteralSecret,
   safeSerialize,
-} from "@eliware/redact";
+} from "./redact/index.mjs";
 export type {
   RedactionPolicy,
   SerializationOptions,
   StructuredRedactionOptions,
   TextRedactionOptions,
-} from "@eliware/redact";
-export { default as registerHandlers } from "./errors.mjs";
-export { defaultEvents } from "./errors.mjs";
-export { default as registerSignals } from "@eliware/signals";
+} from "./redact/index.mjs";
+export { default as registerHandlers } from "./errors/index.mjs";
+export { defaultEvents } from "./errors/index.mjs";
+export { default as registerSignals } from "./signals/index.mjs";
 export type {
   Logger,
   ProcessEvent,
@@ -49,11 +49,11 @@ export type {
   ProcessLike,
   RegisterHandlersOptions,
   RegisteredHandlers,
-} from "@eliware/errors";
+} from "./errors/index.mjs";
 export type {
   NodeSignal,
   ProcessLike as SignalsProcessLike,
   SignalsLogger,
   RegisterSignalsOptions,
   SignalsRegistration,
-} from "@eliware/signals";
+} from "./signals/index.mjs";

@@ -1,0 +1,19 @@
+version: "15.0"
+description: Defines redaction and safe serialization behavior in the common package.
+directives:
+  - id: E-199.1
+    dos:
+      - Redact structured values, HTTP headers, and supported text patterns by policy.
+      - Expose only the redaction APIs listed by the package entry point and declarations.
+      - Use conservative defaults and case-insensitive matching for sensitive keys.
+      - Freeze policy key sets and omit mutation methods.
+      - Copy values without mutating caller-owned data.
+      - Limit traversal depth, object keys, array items, string length, and text output.
+      - Use separate markers for redacted values and truncated output.
+      - Serialize errors, functions, symbols, BigInts, buffers, cycles, and failed properties.
+      - Keep serialization limits separate from secrecy rules.
+      - Document supported patterns and the limits of best-effort redaction.
+    donts:
+      - Do not promise detection of unknown secrets.
+      - Do not claim that redaction encrypts, stores, or controls access to secrets.
+      - Do not add HTML, SQL, path cleanup, input validation, or sanitization behavior.

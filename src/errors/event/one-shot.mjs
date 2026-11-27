@@ -1,0 +1,37 @@
+function handleOneShotEvent({
+  event,
+  invoke,
+  fired,
+  detachedEvents,
+  addedEvents,
+  add,
+  selected,
+  registration,
+  isSetupComplete,
+  setCleanupPending,
+  attachFailure,
+}) {
+  let result;
+  try {
+    result = invoke();
+  } catch (error) {
+    fired.add(event);
+    if (isSetupComplete()) {
+      try {
+        registration.removeHandlers();
+      } catch (cleanupError) {
+        attachFailure(error, "cleanupError", cleanupError);
+      }
+    } else setCleanupPending();
+    throw error;
+  }
+  fired.add(event);
+  if (add === "once" && addedEvents.has(event)) detachedEvents.add(event);
+  if (fired.size === selected.length) {
+    if (isSetupComplete()) registration.removeHandlers();
+    else setCleanupPending();
+  }
+  return result;
+}
+
+export default handleOneShotEvent;

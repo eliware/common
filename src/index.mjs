@@ -1,5 +1,7 @@
-export { default as fs } from "./fs.mjs";
-export { default as log, createLogger } from "@eliware/log";
+import * as fs from "node:fs";
+
+export { fs };
+export { default as log, createLogger } from "./log/index.mjs";
 export {
   default as path,
   createPathHelpers,
@@ -9,13 +11,13 @@ export {
   resolvePath,
   relativePath,
   fileUrlToPath,
-} from "./path.mjs";
+} from "./path/index.mjs";
 export {
   default as snowflake,
   createSnowflakeGenerator,
   generate,
   constants,
-} from "@eliware/snowflake";
+} from "./snowflake/index.mjs";
 export {
   createPolicy,
   defaultPolicy,
@@ -24,6 +26,6 @@ export {
   redactText,
   replaceLiteralSecret,
   safeSerialize,
-} from "@eliware/redact";
-export { defaultEvents, default as registerHandlers } from "./errors.mjs";
-export { default as registerSignals } from "./signals.mjs";
+} from "./redact/index.mjs";
+export { defaultEvents, default as registerHandlers } from "./errors/index.mjs";
+export { default as registerSignals } from "./signals/index.mjs";

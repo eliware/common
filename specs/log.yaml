@@ -1,0 +1,17 @@
+version: "15.0"
+description: Defines logging behavior in the common package.
+directives:
+  - id: E-199.2
+    dos:
+      - Provide default and named log exports, createLogger(), and safeSerialize().
+      - Let callers set levels, Winston transports, output formats, timestamps, and child context.
+      - Put primitive and array metadata in a value field.
+      - Reject unsupported options with TypeErrors.
+      - Redact metadata fields that match configured sensitive keys.
+      - Serialize errors, BigInts, primitives, arrays, cycles, and hostile values safely.
+      - Keep secrets out of serialized log output when configured redaction rules match.
+    donts:
+      - Do not make external I/O calls during package import.
+      - Do not provide application-specific transport backends or remote record collection.
+      - Do not provide credential storage, retention, or deployment features.
+      - Do not claim that redaction detects every secret.

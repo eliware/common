@@ -1,6 +1,6 @@
 {
   "name": "@eliware/common",
-  "version": "15.0.1",
+  "version": "15.2.0",
   "type": "module",
   "description": "A shared ESM compatibility package for Eliware filesystem, path, logging, error, and signal APIs.",
   "keywords": [
@@ -44,15 +44,11 @@
     "node": ">=26"
   },
   "dependencies": {
-    "@eliware/errors": "^15.0.1",
-    "@eliware/log": "^15.0.1",
-    "@eliware/path": "^15.0.1",
-    "@eliware/redact": "^15.0.1",
-    "@eliware/signals": "^15.0.1",
-    "@eliware/snowflake": "^15.0.1"
+    "@types/node": "^26.6.11",
+    "winston": "^3.19.0"
   },
   "devDependencies": {
-    "@eliware/test": "^15.0.1",
+    "@eliware/test": "^15.2.0",
     "typescript": "^7.0.2"
   },
   "jest": {
@@ -114,6 +110,30 @@
     ".": {
       "types": "./src/index.d.ts",
       "import": "./src/index.mjs"
+    },
+    "./redact": {
+      "types": "./src/redact/index.d.ts",
+      "import": "./src/redact/index.mjs"
+    },
+    "./log": {
+      "types": "./src/log/index.d.ts",
+      "import": "./src/log/index.mjs"
+    },
+    "./path": {
+      "types": "./src/path/index.d.ts",
+      "import": "./src/path/index.mjs"
+    },
+    "./errors": {
+      "types": "./src/errors/index.d.ts",
+      "import": "./src/errors/index.mjs"
+    },
+    "./signals": {
+      "types": "./src/signals/index.d.ts",
+      "import": "./src/signals/index.mjs"
+    },
+    "./snowflake": {
+      "types": "./src/snowflake/index.d.ts",
+      "import": "./src/snowflake/index.mjs"
     }
   }
 }

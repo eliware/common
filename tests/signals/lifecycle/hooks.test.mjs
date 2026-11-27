@@ -1,0 +1,34 @@
+import { expect, test, jest } from "@jest/globals";
+import createHookRunner from "../../../src/signals/lifecycle/hooks.mjs";
+import registerSignals from "../../../src/signals/index.mjs";
+
+test("runs hooks in order and continues after failures", async () => {
+  const calls = [];
+  const failureCount = { value: 0 };
+  const runner = createHookRunner({
+    hooks: [
+      async () => {
+        calls.push("one");
+        throw Error("hook failed");
+      },
+      async () => calls.push("two"),
+    ],
+    onError: () => failureCount.value++,
+  });
+  await runner.run("SIGTERM");
+  expect(calls).toEqual(["one", "two"]);
+  expect(failureCount.value).toBe(1);
+  expect(runner.isRunning()).toBe(false);
+});
+
+test("allows a hook to await shutdown during beforeExit", async () => {
+  const processObj = { on: jest.fn(), off: jest.fn(), exit: jest.fn() };
+  const log = { debug: jest.fn(), warn: jest.fn(), error: jest.fn() };
+  let registration;
+  const hook = jest.fn(async () => registration.shutdown());
+  registration = registerSignals({ processObj, log, signals: [], shutdownHook: hook });
+  const beforeExit = processObj.on.mock.calls.find(([event]) => event === "beforeExit")[1];
+  await beforeExit(0);
+  expect(hook).toHaveBeenCalledTimes(1);
+  expect(registration.getShuttingDown()).toBe(true);
+});

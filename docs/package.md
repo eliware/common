@@ -1,45 +1,51 @@
-# Package contents and compatibility
+# Package Contents and Migration
 
-## Runtime
+`@eliware/common` combines filesystem, redaction, logging, path, process error, signal, and Snowflake APIs in one installable package.
 
-Use Node.js 26 or later. Use the package from a native ESM module.
-Install `@eliware/common` from [npm](https://www.npmjs.com/package/@eliware/common).
+## Requirements
 
-## Entry points
+Use Node.js 26 or later. Use a native ESM project.
 
-Import `@eliware/common` for the public runtime APIs.
-The runtime entry point is `src/index.mjs`.
-The TypeScript declaration entry point is `src/index.d.ts`.
-The package does not provide a CommonJS entry point.
+```text
+npm install @eliware/common
+```
+
+## Public entry points
+
+Import from `@eliware/common` for the complete API.
+Use focused subpaths when an application needs only one area.
+
+| Subpath                     | Library area                     |
+| --------------------------- | -------------------------------- |
+| `@eliware/common/redact`    | Redaction and safe serialization |
+| `@eliware/common/log`       | Logging                          |
+| `@eliware/common/path`      | Path utilities                   |
+| `@eliware/common/errors`    | Process error handlers           |
+| `@eliware/common/signals`   | Signal handling                  |
+| `@eliware/common/snowflake` | Snowflake IDs                    |
+
+The package exposes native ESM entry points and TypeScript declarations.
+It does not expose CommonJS entry points or private source files.
 
 ## Runtime dependencies
 
-The package uses major version 15 of these Eliware packages:
+The package uses Winston for logger transports and output.
+The package includes the Node.js type declarations required by its TypeScript API.
+It no longer requires the six former Eliware runtime packages.
 
-- `@eliware/errors`
-- `@eliware/log`
-- `@eliware/path`
-- `@eliware/redact`
-- `@eliware/signals`
-- `@eliware/snowflake`
+## Move from the former packages
 
-Use the exports in this package. Use a dependency directly when your app requires its own entry point.
-Read the [API reference](api.md) for each exported value.
+Replace imports from former package names with `@eliware/common` or a focused subpath.
+For example, import `createLogger` from `@eliware/common/log` and `redactText` from `@eliware/common/redact`.
+Both imports resolve to implementations that the root package also exports.
+
+Update dependency declarations in your application before you remove former packages.
+Read the [API reference](api.md) and each guide before you change imports.
 
 ## Published files
 
-The npm package contains:
+The package includes `src/`, `docs/`, `examples/`, and `specs/`.
+It also includes the package readme, license, and release notes.
+The package excludes its tests, workflow files, and lockfile.
 
-- `src/` for runtime modules and declarations.
-- `docs/` for user docs.
-- `examples/` for native ESM examples.
-- `specs/` for repository specifications.
-- `README.md`, `AGENTS.md`, `LICENSE`, and `RELEASE_NOTES.md`.
-
-The package excludes tests, workflows, and lock files.
-
-## Version and release
-
-Use the published npm version that matches your application requirements.
-Read [release notes](../RELEASE_NOTES.md) for changes by package version.
-Repository validation does not publish this package. Follow the Eliware Operations release process before publication.
+Read the [release notes](../RELEASE_NOTES.md) for version changes.

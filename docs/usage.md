@@ -1,10 +1,10 @@
-# Setup and usage
+# Setup and Usage
 
 ## Requirements
 
-Use Node.js 26 or later. Use a project that supports native ESM.
+Use Node.js 26 or later. Use a project that supports native ECMAScript modules.
 
-## Install
+## Install the package
 
 Install `@eliware/common` from npm.
 
@@ -12,11 +12,40 @@ Install `@eliware/common` from npm.
 npm install @eliware/common
 ```
 
-The package installs its Eliware runtime dependencies.
+## Import the APIs
+
+Import APIs from the package root when an application uses multiple library areas.
+
+```js
+import {
+  createLogger,
+  createSnowflakeGenerator,
+  fs,
+  path,
+  redactText,
+  registerHandlers,
+  registerSignals,
+} from "@eliware/common";
+
+const configFile = path(import.meta, "config.json");
+const createId = createSnowflakeGenerator({ workerId: 1, processId: 4 });
+const logger = createLogger({ format: "json", keys: ["sessionId"] });
+const cleanMessage = redactText("token=example-token");
+
+logger.info("Reading configuration", { configFile, id: createId(), cleanMessage });
+const handlers = registerHandlers();
+const shutdown = registerSignals({
+  shutdownHook: () => handlers.removeHandlers(),
+});
+
+console.log(fs.existsSync(configFile), shutdown.removed);
+```
+
+The example demonstrates the available APIs. Use cleanup callbacks that match the lifetime of your application.
 
 ## Read a file
 
-Use the Node.js `fs` namespace for file operations. This example reads a file as UTF-8 text.
+Use the `fs` export as the Node.js file system module.
 
 ```js
 import { fs } from "@eliware/common";
@@ -25,167 +54,42 @@ const text = await fs.promises.readFile("./config.json", "utf8");
 const config = JSON.parse(text);
 ```
 
-Use Node.js `fs` documentation for available methods, options, and errors.
+Read the [Node.js file system guide](https://nodejs.org/api/fs.html) for methods, options, and errors.
 
-## Import public APIs
+## Use a focused import
 
-Import the APIs that your app requires.
-
-```js
-import {
-  createSnowflakeGenerator,
-  fs,
-  log,
-  path,
-  registerHandlers,
-  registerSignals,
-} from "@eliware/common";
-
-const configFile = path(import.meta, "config.json");
-const createId = createSnowflakeGenerator({ workerId: 1, processId: 1 });
-
-log.info("Read configuration", { configFile, id: createId() });
-const handlers = registerHandlers();
-const keepAlive = setInterval(() => log.info("Waiting for SIGTERM or SIGINT."), 60_000);
-
-registerSignals({
-  shutdownHook: () => {
-    clearInterval(keepAlive);
-    handlers.removeHandlers();
-  },
-});
-
-console.log(fs.existsSync(configFile));
-```
-
-This code writes one Snowflake ID and checks one file. It stays active until a signal starts shutdown.
-The shutdown callback stops the timer and removes the error handlers.
-
-## Use path helpers
-
-Pass `import.meta` to find paths from the current module.
+Import a library area directly when an application uses one area by itself.
 
 ```js
-import {
-  fileUrlToPath,
-  getCurrentDirname,
-  path,
-  pathUrl,
-  relativePath,
-  resolvePath,
-} from "@eliware/common";
-
-const directory = getCurrentDirname(import.meta);
-const file = path(import.meta, "data", "input.json");
-const url = pathUrl(import.meta, "data", "input.json");
-const absolute = resolvePath(import.meta, "data", "input.json");
-const relative = relativePath(import.meta, "data", "input.json");
-const localFile = fileUrlToPath(url);
+import { redactText, redactValue } from "@eliware/common/redact";
+import { createLogger, log } from "@eliware/common/log";
+import { createSnowflakeGenerator } from "@eliware/common/snowflake";
 ```
 
-Pass a directory string when code does not have `import.meta`.
-Read the [API reference](api.md) for each path helper.
+The package also provides `/path`, `/errors`, and `/signals` subpaths.
+All subpaths use the same implementation as the root exports.
 
-Use `createPathHelpers` when your app must record path operations with a custom logger.
+## Keep identifiers as strings
 
-```js
-import { createPathHelpers } from "@eliware/common";
+Keep Snowflake IDs as decimal strings in JavaScript and JSON.
+Convert an ID to `BigInt` only when exact integer math is required.
+Read [Snowflake IDs](snowflake-ids.md) for identity and timestamp limits.
 
-const records = [];
-const helpers = createPathHelpers({ logger: { log: (record) => records.push(record) } });
-const file = helpers.path(import.meta, "data", "input.json");
-```
+## Read TypeScript types
 
-The helper writes a debug record after it completes a path operation.
-
-## Use logger APIs
-
-Use the default `log` object or create a logger with `createLogger(options)`.
-
-```js
-import { createLogger, safeSerialize } from "@eliware/common";
-
-const logger = createLogger({ format: "json", timestamp: true });
-logger.info("Request complete", safeSerialize({ requestId: "example" }));
-```
-
-Pass metadata as the second logger argument. Use `safeSerialize` to remove secret fields and limit nested values before you write records.
-
-```js
-import { createLogger, safeSerialize } from "@eliware/common";
-
-const logger = createLogger({ format: "json" });
-logger.info("Request complete", safeSerialize({ token: "example", status: 200 }));
-```
-
-The serializer returns a bounded representation. It does not guarantee that all sensitive data has been removed.
-
-## Redact sensitive values
-
-Use `redactText` to remove credentials from text before you write or store it.
-
-```js
-import { redactText, redactValue } from "@eliware/common";
-
-const message = redactText("Authorization: Bearer example-token");
-const record = redactValue({ user: "alex", token: "example-token" });
-console.log(message, record);
-```
-
-`redactText` applies standard credential rules. Pass `secrets` to replace known literal values.
-`redactValue` returns a copy with sensitive property values replaced.
-Read the [Redaction APIs](api.md#redaction-apis) for policies, options, limits, and header handling.
-
-Use `redactHeaders` for HTTP header data. Use `createPolicy` to add a sensitive property name.
-
-```js
-import { createPolicy, redactHeaders, redactValue } from "@eliware/common";
-
-const policy = createPolicy({ keys: ["token", "sessionId"] });
-const record = redactValue({ sessionId: "example", status: 200 }, policy);
-const headers = redactHeaders({ Authorization: "Bearer example", Accept: "application/json" });
-```
-
-The policy replaces the default sensitive names with the names that you provide. Include the default names when you want to keep them.
-
-## Process errors and signals
-
-Call `registerHandlers(options)` to add process error handlers.
-Call its `removeHandlers()` method when the handlers are no longer required.
-Call `registerSignals(options)` to add shutdown handlers.
-Pass `shutdownHook` to run cleanup.
-Read the [API reference](api.md) for defaults, options, return values, and dependency guides.
-
-## Create Snowflake IDs
-
-Create one generator with a unique worker and process ID pair.
-
-```js
-import { createSnowflakeGenerator } from "@eliware/common";
-
-const createId = createSnowflakeGenerator({ workerId: 3, processId: 7 });
-console.log(createId());
-```
-
-Each call returns a decimal string. Keep the ID as a string in JavaScript and JSON.
-Read the [Snowflake section in the API reference](api.md#snowflake-ids) for options and limits.
-
-## TypeScript
-
-Import the types with a `type` modifier.
+Import public types with a `type` modifier.
 
 ```ts
-import {
-  createSnowflakeGenerator,
-  registerSignals,
-  type RegisterSignalsOptions,
-} from "@eliware/common";
+import { createSnowflakeGenerator, registerSignals } from "@eliware/common";
+import type { RegisterSignalsOptions, SnowflakeGeneratorOptions } from "@eliware/common";
 
-const options: RegisterSignalsOptions = { exit: false };
-const registration = registerSignals(options);
-const createId = createSnowflakeGenerator();
+const generatorOptions: SnowflakeGeneratorOptions = { workerId: 3, processId: 7 };
+const signalOptions: RegisterSignalsOptions = { exit: false };
+const createId = createSnowflakeGenerator(generatorOptions);
+const registration = registerSignals(signalOptions);
+
 console.log(createId());
 registration.removeHandlers();
 ```
 
-The package includes TypeScript declarations. Read [API types](api.md#typescript-types) for the exported type names.
+Read the [API reference](api.md) for exported values and types.

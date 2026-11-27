@@ -2,46 +2,50 @@
 
 ## Import errors
 
-Use Node.js 26 or later.
-Set the project to native ESM.
-Run `npm install @eliware/common` to install the package and its dependencies.
-Import from `@eliware/common`. Do not import private files under `src/`.
+Use Node.js 26 or later and a native ESM project.
+Install `@eliware/common` with npm.
+Import public APIs from the package root or a documented subpath.
+Do not import private files under `src/`.
 
 ## Type errors
 
-Use the package types that match the installed package version.
-Run `npm install` to update the lock file after a version change.
-Read the [API reference](api.md) and [declaration file](../src/index.d.ts).
+Use declarations that match the installed package version.
+Import types with the `type` modifier.
+Read the [API reference](api.md) for public type names.
+Run `npm install` after you change the package version in a project.
+
+## Redaction questions
+
+Add application-specific names through `keys` or `redactKeys`.
+Supply known literal secrets through `secrets` or `replaceLiteralSecret`.
+Read [Redaction and safe serialization](redaction.md) for supported patterns and limits.
+Inspect output before you send it to a different system.
+
+## Logger errors
+
+Check the `level`, `transports`, and `format` values passed to `createLogger`.
+Use `text` or `json` as the format.
+Pass logger metadata as the second argument.
+Read [Logging](logging.md) for logger options and serialization behavior.
 
 ## Path errors
 
 Pass `import.meta` or a directory string to a path helper.
-Pass a file URL to `fileUrlToPath`.
-Read the [path API section](api.md#path-helpers) for each helper's result.
-
-## Logger errors
-
-Check the `level`, `transports`, and `format` options passed to `createLogger`.
-Pass a logger with `debug`, `info`, `warn`, and `error` methods where required.
-Remove secret values before you write metadata to logger output.
+Pass a file URL string or `URL` object to `fileUrlToPath`.
+Use a directory string as the starting directory, not as a filename.
+Read [Path utilities](paths.md) for helper results.
 
 ## Process handler errors
 
-Keep each handler registration while it is required.
-Call `removeHandlers()` to remove error or signal handlers.
-Pass a valid process-like object and event names.
-Read the [API reference](api.md#error-handlers) and [shutdown handler guide](api.md#shutdown-handlers).
+Pass a process-like object with `on()` and `off()` or `removeListener()`.
+Pass a logger with the methods required by the selected handler.
+Call `removeHandlers()` when the registration ends.
+Read [Process error handlers](process-errors.md) and [Signal handling](signals.md).
 
 ## Snowflake errors
 
-Give each active generator a unique worker and process ID pair.
-Keep generated IDs as decimal strings. Do not convert them to `number`.
-Wait until the clock value changes after a sequence limit error.
-Check the epoch and clock when the generator reports a timestamp error.
-Read [Snowflake IDs](api.md#snowflake-ids) for limits and clock behavior.
-
-## Repository checks
-
-Run `npm ci` to install locked dependencies.
-Run `npm test` to check the repository.
-Repair the first reported error, then run `npm test` again.
+Give each active generator a unique worker and process pair.
+Keep generated IDs as decimal strings.
+Check the configured epoch when the generator reports a timestamp error.
+Wait for a later clock value after sequence overflow.
+Read [Snowflake IDs](snowflake-ids.md) for field and clock limits.

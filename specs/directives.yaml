@@ -1,15 +1,20 @@
 version: "15.0"
-description: Defines requirements for the Eliware shared package.
+description: Defines requirements for the consolidated Eliware common package.
 directives:
   - id: E-199.0
     dos:
-      - Export shared file system, path, logger, error, signal, Redact, and Snowflake APIs.
+      - Maintain one package for filesystem and six shared library APIs.
+      - Keep each library implementation under its matching src/ subfolder.
+      - Keep each library test under its matching tests/ subfolder.
       - Keep the package entry point and declaration file under src/.
-      - Mirror every source module with one test module under tests/.
-      - Use the shared Eliware packages for delegated runtime behavior.
+      - Keep library behavior requirements in specs/libraries/.
+      - Keep documentation for every library in this package documentation.
+      - Use native ESM and support Node.js 26 or later.
+      - Keep runtime behavior, declarations, tests, and documentation in agreement.
       - Run repository validation through eliware-test.
-      - Limit published files to package code and user docs.
+      - Limit published files to package code and user documentation.
     donts:
+      - Do not depend on the former Eliware runtime packages for merged behavior.
       - Do not add global configuration or import-time work.
-      - Do not duplicate behavior owned by shared Eliware packages.
+      - Do not combine unrelated responsibilities in one source module.
       - Do not publish or deploy without the required approval.

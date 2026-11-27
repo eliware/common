@@ -1,5 +1,17 @@
 # Release Notes
 
+## 15.2.0 — 2026-11-27
+
+### Changed
+
+- Start consolidating the Redact, Log, Path, Errors, Signals, and Snowflake libraries under Common.
+- Move the six runtime libraries out of Common's package dependencies.
+- Add separate source, test, and behavior specification areas for each library.
+- Add focused subpath imports and rewritten end-user guides for each API area.
+- Export library APIs directly from their source folders through the package entry point.
+- Update the Eliware test dependency to 15.2.0.
+- Remove process handlers when signal abort listener setup fails.
+
 ## 15.0.1 — 2026-10-26
 
 ### Changed

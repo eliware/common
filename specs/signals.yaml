@@ -1,0 +1,14 @@
+version: "15.0"
+description: Defines process signal handling behavior in the common package.
+directives:
+  - id: E-199.5
+    dos:
+      - Provide a native ESM API for process signal handling and graceful shutdown.
+      - Accept a process-like object, logger, signal list, and shutdown options.
+      - Run shutdown functions in order and continue after each function error.
+      - Remove registered handlers when the supplied AbortSignal aborts.
+      - Keep repeated registration behavior stable for each process-like object.
+      - Keep the public API, declarations, and documentation in agreement.
+    donts:
+      - Do not run asynchronous shutdown functions from Node.js exit events.
+      - Do not use validation as approval to publish or deploy.

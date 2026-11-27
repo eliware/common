@@ -25,12 +25,12 @@ import {
   registerHandlers,
   registerSignals,
 } from "../src/index.mjs";
-import snowflakeDefault, * as snowflakePackage from "@eliware/snowflake";
-import * as redactPackage from "@eliware/redact";
-import * as errorsPackage from "@eliware/errors";
-import * as logPackage from "@eliware/log";
-import * as pathPackage from "@eliware/path";
-import * as signalsPackage from "@eliware/signals";
+import snowflakeDefault, * as snowflakePackage from "../src/snowflake/index.mjs";
+import * as redactPackage from "../src/redact/index.mjs";
+import * as errorsPackage from "../src/errors/index.mjs";
+import * as logPackage from "../src/log/index.mjs";
+import * as pathPackage from "../src/path/index.mjs";
+import * as signalsPackage from "../src/signals/index.mjs";
 import * as commonPackage from "../src/index.mjs";
 
 test("re-exports the exact dependency API surface", () => {

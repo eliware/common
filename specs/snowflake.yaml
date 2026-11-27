@@ -1,0 +1,18 @@
+version: "15.0"
+description: Defines Snowflake ID generation behavior in the common package.
+directives:
+  - id: E-199.6
+    dos:
+      - Create time-ordered Snowflake IDs.
+      - Return each ID as a decimal string.
+      - Use configurable epoch, worker, and process identity values.
+      - Validate worker and process IDs before generation.
+      - Reject the first clock value when it precedes the configured epoch.
+      - Use the last valid timestamp after a clock rollback.
+      - Keep IDs unique when the clock returns a lower value.
+      - Report sequence overflow before an ID can repeat.
+    donts:
+      - Do not describe generated IDs as secrets.
+      - Do not create an ID from a timestamp before the configured epoch.
+      - Do not accept identity values outside the supported bit range.
+      - Do not return an ID when the sequence overflows.

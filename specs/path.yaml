@@ -1,0 +1,18 @@
+version: "15.0"
+description: Defines path utility behavior in the common package.
+directives:
+  - id: E-199.3
+    dos:
+      - Accept ImportMeta values or directory strings as helper inputs.
+      - Derive filesystem paths from module URLs with native Node.js path behavior.
+      - Convert file URLs to filesystem paths and filesystem paths to file URLs.
+      - Use string inputs as directory paths.
+      - Throw an error when a required input is missing or invalid.
+      - Use the optional dirname function only with ImportMeta values.
+      - Preserve the default path export and all documented named exports.
+      - Keep runtime behavior and TypeScript declarations in agreement.
+    donts:
+      - Do not access files or use the network.
+      - Use string inputs only as directory paths.
+      - Do not add absolute path segments or parent segments automatically.
+      - Do not initialize the process while composing paths.

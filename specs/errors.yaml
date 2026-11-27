@@ -1,0 +1,21 @@
+version: "15.0"
+description: Defines process error handler behavior in the common package.
+directives:
+  - id: E-199.4
+    dos:
+      - Listen for uncaught process errors, unhandled promise rejections, and warnings.
+      - Preserve existing listeners on the process-like object.
+      - Accept a logger and process-like object for controlled use.
+      - Return a registration that removes the handlers.
+      - Remove registered handlers when the supplied AbortSignal aborts.
+      - Report cleanup state through the removed property.
+      - Keep failed handler cleanup retryable through the registration.
+      - Mark a false result from handler removal as a cleanup failure.
+      - Send a small set of error data to the default logger.
+      - Propagate logger and listener failures to the caller.
+      - Remove attached handlers after failed setup when possible.
+      - Keep a recovery registration when rollback cannot remove an attached handler.
+    donts:
+      - Do not stop the application or start it again.
+      - Do not change options on an existing registration.
+      - Do not expose raw event values through the default logger.
