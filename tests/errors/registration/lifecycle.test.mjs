@@ -19,6 +19,19 @@ test("registers default handlers", () => {
   registration.removeHandlers();
 });
 
+test("removes listeners when abort fires as the signal listener is added", () => {
+  const processObj = createProcessEventSource();
+  const signal = {
+    aborted: false,
+    addEventListener: jest.fn((event, listener) => listener()),
+    removeEventListener: jest.fn(),
+  };
+  const registration = registerHandlers({ processObj, log: log(), events: ["warning"], signal });
+  expect(registration.ready).toBe(true);
+  expect(registration.removed).toBe(true);
+  expect(processObj.off).toHaveBeenCalledWith("warning", expect.any(Function));
+});
+
 test("retains setup cleanup failures as secondary diagnostics", () => {
   const signal = {
     aborted: false,
