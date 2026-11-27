@@ -2,34 +2,49 @@
 
 ## 15.2.0 — 2026-11-27
 
+### Added
+
+- Consolidate the Redact, Log, Path, Errors, Signals, and Snowflake libraries in `@eliware/common`.
+- Export each library API from the package root and its focused subpath with public TypeScript declarations.
+- Add API-specific source folders, tests, behavior specifications, and end-user guides.
+- Add the error registration `ready` state and expose it as a read-only property.
+- Add limits for configured literal secrets and document the supported redaction behavior.
+
 ### Changed
 
-- Start consolidating the Redact, Log, Path, Errors, Signals, and Snowflake libraries under Common.
-- Move the six runtime libraries out of Common's package dependencies.
-- Add separate source, test, and behavior specification areas for each library.
-- Add focused subpath imports and rewritten end-user guides for each API area.
-- Export library APIs directly from their source folders through the package entry point.
-- Update the Eliware test dependency to 15.2.0.
-- Remove process handlers when signal abort listener setup fails.
-- Require `off()` on signal process objects and remove listeners after setup errors.
-- Require error event sources to provide `on()`, `off()`, and `listeners()` for verified cleanup.
-- Preserve readable error fields when a standard getter throws.
-- Redact JWT prefixes that cross the bounded text scan.
-- Check for registered error handlers before cleanup.
-- Accept custom string signal names in TypeScript declarations.
-- Keep valid header redactions when input also contains malformed pairs.
-- Remove signal handlers when registration logging fails.
-- Keep signal handler cleanup retryable when `off()` fails.
-- Declare and document the error registration `ready` state.
-- Make error registration state read-only at runtime.
-- Keep redacted duplicate headers and retry all signal listener removals after a failure.
-- Align the optional error process `once()` type with Node.js listener signatures.
-- Redact standard sensitive metadata keys when logger callers omit custom keys.
-- Require JWT separators before redacting a token at a boundary.
-- Limit configured literal secrets to 100 values and 10,000 total characters.
+- Remove the six former Eliware runtime packages from the package dependencies.
+- Require `listeners()` on Signals process objects and verify handler removal before cleanup completes.
+- Require error event sources to provide `on()`, `off()`, and `listeners()` methods.
 - Require error handler abort signals to support listener removal.
-- Require Signals process objects to expose `listeners()` and verify that `off()` removes each handler.
-- Clarify API guides, event source contracts, and package publication details.
+- Preserve default sensitive key redaction when logger callers omit custom keys.
+- Limit configured literal secrets to 100 values and 10,000 total characters.
+- Require JWT separators before redacting a token at a text boundary.
+- Keep TypeScript declarations aligned with runtime signal names, process objects, and cleanup state.
+- Rewrite user guides for the consolidated package and document package publication details.
+
+### Fixed
+
+- Keep signal and error handler cleanup retryable after a removal failure.
+- Preserve accurate cleanup state when abort listener removal fails.
+- Remove handlers after setup or registration logging fails.
+- Preserve valid header redactions when input also contains malformed pairs or duplicate names.
+- Preserve readable error fields when a standard getter throws.
+- Redact JWT prefixes at the bounded text scan boundary.
+
+### Breaking changes
+
+- Replace former package imports with `@eliware/common` or a focused subpath, then remove the former package dependencies.
+- Add `@eliware/common` to application dependencies before removing the former packages.
+- Provide `listeners()` on custom Signals process objects passed to `registerSignals()`.
+- Provide `removeEventListener()` on AbortSignal-like values used by error handlers.
+- Limit configured literal secrets to 100 values and 10,000 total characters.
+
+### Migration
+
+- Install `@eliware/common` in each application that used a former library package.
+- Replace imports with the matching root or focused subpath exports.
+- Update custom process and abort signal objects to provide the required cleanup methods.
+- Read the [package migration guide](docs/package.md) and [API reference](docs/api.md) before updating application code.
 
 ## 15.0.1 — 2026-10-26
 
