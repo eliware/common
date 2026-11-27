@@ -13,7 +13,6 @@ import {
   fileUrlToPath,
   createSnowflakeGenerator,
   generate,
-  snowflake,
   constants as snowflakeConstants,
   createPolicy,
   defaultPolicy,
@@ -25,7 +24,7 @@ import {
   registerHandlers,
   registerSignals,
 } from "../src/index.mjs";
-import snowflakeDefault, * as snowflakePackage from "../src/snowflake/index.mjs";
+import * as snowflakePackage from "../src/snowflake/index.mjs";
 import * as redactPackage from "../src/redact/index.mjs";
 import * as errorsPackage from "../src/errors/index.mjs";
 import * as logPackage from "../src/log/index.mjs";
@@ -99,12 +98,9 @@ test("exports the public API", () => {
     resolvePath: resolvePath === pathPackage.resolvePath,
     relativePath: relativePath === pathPackage.relativePath,
     fileUrlToPath: fileUrlToPath === pathPackage.fileUrlToPath,
-    snowflake: snowflake === snowflakeDefault,
-    generate: generate === snowflakePackage.generate,
     createSnowflakeGenerator:
       createSnowflakeGenerator === snowflakePackage.createSnowflakeGenerator,
     constants: snowflakeConstants === snowflakePackage.constants,
-    packageSnowflake: snowflakePackage.snowflake === snowflakeDefault,
     createPolicy: createPolicy === redactPackage.createPolicy,
     defaultPolicy: defaultPolicy === redactPackage.defaultPolicy,
     redactValue: redactValue === redactPackage.redactValue,
@@ -127,11 +123,8 @@ test("exports the public API", () => {
     resolvePath: true,
     relativePath: true,
     fileUrlToPath: true,
-    snowflake: true,
-    generate: true,
     createSnowflakeGenerator: true,
     constants: true,
-    packageSnowflake: true,
     createPolicy: true,
     defaultPolicy: true,
     redactValue: true,

@@ -1,19 +1,7 @@
 import applyConfiguredTextRedactions from "./apply/configured-text-redactions.mjs";
 import normalizePolicy from "../policy/normalize-policy.mjs";
-import redactAuthorization from "./rules/redact/authorization.mjs";
-import redactJwt from "./rules/redact/jwt.mjs";
-import redactKeyMaterial from "./rules/redact/key/material.mjs";
-import redactKeyValues from "./rules/redact/key/values.mjs";
-import redactProviderToken from "./rules/redact/provider-token.mjs";
 import processBoundaryRedaction from "./boundary/process.mjs";
-
-const builtInRules = [
-  redactKeyMaterial,
-  redactAuthorization,
-  redactKeyValues,
-  redactProviderToken,
-  redactJwt,
-];
+import builtInRules from "./rules/built-in.mjs";
 
 function redactText(value, options = {}) {
   const policy = normalizePolicy(options);
