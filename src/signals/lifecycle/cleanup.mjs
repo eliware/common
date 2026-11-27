@@ -6,11 +6,11 @@ const createCleanup = ({ processObj, listeners, onBeforeExit, deactivate }) => {
 
   const removeHandlers = () => {
     if (removed) return;
-    removed = true;
     deactivate();
     for (const [name, listener] of listeners) processObj.off(name, listener);
     processObj.off("beforeExit", onBeforeExit);
     deleteRegistration(processObj);
+    removed = true;
   };
 
   return { removeHandlers, getRemoved: () => removed };

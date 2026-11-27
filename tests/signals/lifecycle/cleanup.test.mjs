@@ -10,6 +10,24 @@ test("cleans up process listeners idempotently", () => {
   expect(processObj.off).toHaveBeenCalledTimes(2);
 });
 
+test("keeps cleanup retryable when process listener removal throws", () => {
+  const processObj = {
+    on: jest.fn(),
+    off: jest.fn().mockImplementationOnce(() => {
+      throw new Error("listener removal failed");
+    }),
+    exit: jest.fn(),
+  };
+  const registration = registerSignals({ processObj, log: makeLog(), signals: ["SIGTERM"] });
+
+  expect(() => registration.removeHandlers()).toThrow("listener removal failed");
+  expect(registration.removed).toBe(false);
+
+  registration.removeHandlers();
+  expect(registration.removed).toBe(true);
+  expect(processObj.off).toHaveBeenCalledTimes(3);
+});
+
 const makeProcess = () => ({ on: jest.fn(), off: jest.fn(), exit: jest.fn() });
 const makeLog = () => ({ debug: jest.fn(), warn: jest.fn(), error: jest.fn() });
 

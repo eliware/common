@@ -19,6 +19,7 @@
 - Accept custom string signal names in TypeScript declarations.
 - Keep valid header redactions when input also contains malformed pairs.
 - Remove signal handlers when registration logging fails.
+- Keep signal handler cleanup retryable when `off()` fails.
 
 ## 15.0.1 — 2026-10-26
 
