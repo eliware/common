@@ -122,6 +122,37 @@ test("keeps remaining handlers inactive when cleanup fails", () => {
   expect(registration.removed).toBe(false);
 });
 
+test("retries failed cleanup before creating a new registration", () => {
+  const listeners = new Map();
+  const processObj = {
+    on: jest.fn((event, handler) => {
+      const values = listeners.get(event) ?? [];
+      values.push(handler);
+      listeners.set(event, values);
+    }),
+    off: jest
+      .fn()
+      .mockImplementationOnce(() => {
+        throw Error("listener removal failed");
+      })
+      .mockImplementation((event, handler) => {
+        listeners.set(
+          event,
+          (listeners.get(event) ?? []).filter((value) => value !== handler),
+        );
+      }),
+    listeners: jest.fn((event) => listeners.get(event) ?? []),
+  };
+  const options = { processObj, log: makeLog(), signals: ["SIGTERM"] };
+  const first = registerSignals(options);
+
+  expect(() => first.removeHandlers()).toThrow("listener removal failed");
+  const second = registerSignals(options);
+
+  expect(second).not.toBe(first);
+  expect(processObj.on).toHaveBeenCalledTimes(4);
+});
+
 test("supports cleanup and shutdown without process exit", async () => {
   const processObj = makeProcess();
   const log = makeLog();

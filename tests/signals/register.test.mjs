@@ -112,6 +112,73 @@ describe("registerSignals", () => {
     expect(mockProcess.on).toHaveBeenCalledTimes(4);
   });
 
+  test("retries cleanup before registering after a cleanup failure", () => {
+    const attached = new Map();
+    mockProcess.on.mockImplementation((event, listener) => {
+      const handlers = attached.get(event) ?? [];
+      handlers.push(listener);
+      attached.set(event, handlers);
+    });
+    mockProcess.listeners.mockImplementation((event) => attached.get(event) ?? []);
+    mockProcess.off
+      .mockImplementationOnce(() => {
+        throw new Error("listener removal failed");
+      })
+      .mockImplementation((event, listener) => {
+        attached.set(
+          event,
+          (attached.get(event) ?? []).filter((handler) => handler !== listener),
+        );
+      });
+    const options = { processObj: mockProcess, log: mocklog, signals: ["SIGTERM"] };
+    const first = registerSignalsNamed(options);
+
+    expect(() => first.removeHandlers()).toThrow("listener removal failed");
+    const second = registerSignalsNamed(options);
+
+    expect(second).not.toBe(first);
+    expect(mockProcess.on).toHaveBeenCalledTimes(4);
+  });
+
+  test("retains a retryable recovery handle when setup rollback fails", () => {
+    const attached = new Map();
+    mockProcess.on
+      .mockImplementationOnce((event, listener) => attached.set(event, [listener]))
+      .mockImplementationOnce(() => {
+        throw new Error("listener setup failed");
+      })
+      .mockImplementation((event, listener) => attached.set(event, [listener]));
+    mockProcess.listeners.mockImplementation((event) => attached.get(event) ?? []);
+    mockProcess.off
+      .mockImplementationOnce(() => {
+        throw new Error("listener removal failed");
+      })
+      .mockImplementation((event, listener) => {
+        attached.set(
+          event,
+          (attached.get(event) ?? []).filter((handler) => handler !== listener),
+        );
+      });
+    const options = { processObj: mockProcess, log: mocklog, signals: ["SIGTERM"] };
+
+    expect(() => registerSignalsNamed(options)).toThrow("listener setup failed");
+    const registration = registerSignalsNamed(options);
+
+    expect(registration.removeHandlers).toEqual(expect.any(Function));
+    expect(mockProcess.on).toHaveBeenCalledTimes(4);
+    registration.removeHandlers();
+  });
+
+  test("preserves setup errors when rollback succeeds", () => {
+    mockProcess.on.mockImplementationOnce(() => {
+      throw new Error("listener setup failed");
+    });
+
+    expect(() =>
+      registerSignalsNamed({ processObj: mockProcess, log: mocklog, signals: ["SIGTERM"] }),
+    ).toThrow("listener setup failed");
+  });
+
   test("registers each valid signal once", () => {
     registerSignalsNamed({ processObj: mockProcess, signals: ["SIGTERM", "SIGTERM"] });
     expect(mockProcess.on.mock.calls.map(([name]) => name)).toEqual(["SIGTERM", "beforeExit"]);

@@ -92,3 +92,35 @@ test("removes attempted listeners when the first setup call fails", () => {
   expect(processObj.off).toHaveBeenCalledTimes(1);
   expect(processObj.off).not.toHaveBeenCalledWith("beforeExit", expect.any(Function));
 });
+
+test("exposes retryable recovery when setup rollback fails", () => {
+  const listeners = new Map();
+  const processObj = {
+    on: jest.fn((event, listener) => {
+      if (event === "SIGTERM") listeners.set(event, listener);
+      else throw new Error("listener setup failed");
+    }),
+    off: jest.fn((event) => {
+      if (event === "SIGTERM") throw new Error("listener removal failed");
+      listeners.delete(event);
+    }),
+    listeners: jest.fn((event) => (listeners.has(event) ? [listeners.get(event)] : [])),
+  };
+  let error;
+  try {
+    installHandlers({
+      processObj,
+      signals: ["SIGTERM"],
+      shutdown: jest.fn(),
+      onBeforeExit: jest.fn(),
+    });
+  } catch (caught) {
+    error = caught;
+  }
+
+  expect(error).toHaveProperty("registration.removeHandlers");
+  expect(() => error.registration.removeHandlers()).toThrow("listener removal failed");
+  processObj.off.mockImplementation((event) => listeners.delete(event));
+  error.registration.removeHandlers();
+  expect(listeners.size).toBe(0);
+});

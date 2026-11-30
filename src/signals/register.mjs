@@ -1,6 +1,6 @@
 import validateRegistrationOptions from "./lifecycle/validation/registration-options.mjs";
 import __methods from "./lifecycle/registration.mjs";
-const { getRegistration, setRegistration } = __methods;
+const { getRegistration, setRegistration, deleteRegistration } = __methods;
 import applyRegistrationPolicy from "./lifecycle/registration-policy.mjs";
 import createShutdown from "./lifecycle/shutdown.mjs";
 import installHandlers from "./lifecycle/handlers.mjs";
@@ -19,6 +19,15 @@ const registerSignals = (options = {}) => {
     signal,
   } = validateRegistrationOptions(options);
   let registration = getRegistration(processObj);
+  if (registration?.recovery) {
+    registration.recovery.removeHandlers();
+    deleteRegistration(processObj);
+    registration = getRegistration(processObj);
+  }
+  if (registration?.getCleanupFailed?.()) {
+    registration.api.removeHandlers();
+    registration = getRegistration(processObj);
+  }
   if (registration) {
     return applyRegistrationPolicy({
       options,
@@ -34,12 +43,27 @@ const registerSignals = (options = {}) => {
 
   const hooks = shutdownHook ? [shutdownHook] : [];
   const lifecycle = createShutdown({ hooks, log, processObj, exit, exitCode });
-  const handlers = installHandlers({
-    processObj,
-    signals: selected,
-    shutdown: lifecycle.shutdownForSignal,
-    onBeforeExit: lifecycle.onBeforeExit,
-  });
+  let handlers;
+  try {
+    handlers = installHandlers({
+      processObj,
+      signals: selected,
+      shutdown: lifecycle.shutdownForSignal,
+      onBeforeExit: lifecycle.onBeforeExit,
+    });
+  } catch (error) {
+    if (error?.registration) {
+      setRegistration(processObj, {
+        recovery: {
+          removeHandlers: () => {
+            error.registration.removeHandlers();
+            deleteRegistration(processObj);
+          },
+        },
+      });
+    }
+    throw error;
+  }
   const cleanup = createCleanup({
     processObj,
     ...handlers,
@@ -60,7 +84,16 @@ const registerSignals = (options = {}) => {
       return abortRegistration.getRemoved();
     },
   };
-  registration = { hooks, api, log, exitCode, exit, signal, signals: selected };
+  registration = {
+    hooks,
+    api,
+    log,
+    exitCode,
+    exit,
+    signal,
+    signals: selected,
+    getCleanupFailed: cleanup.getCleanupFailed,
+  };
   setRegistration(processObj, registration);
   try {
     abortRegistration.attach();
