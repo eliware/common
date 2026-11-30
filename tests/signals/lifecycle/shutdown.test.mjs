@@ -126,7 +126,7 @@ test("prevents concurrent public shutdown and uses its first label", async () =>
     shutdownHook: first,
     exitCode: 7,
   });
-  registerSignals({ processObj, log, signals: [], shutdownHook: second });
+  registerSignals({ processObj, log, signals: [], shutdownHook: second, exitCode: 7 });
   const one = registration.shutdown("SIGTERM");
   const two = registration.shutdown("SIGINT");
   await Promise.all([one, two]);

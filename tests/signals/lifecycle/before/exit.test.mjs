@@ -211,3 +211,28 @@ test("rejects shutdown when beforeExit hooks fail unexpectedly", async () => {
     clearTimer.mockRestore();
   }
 });
+
+test("clears the keep-alive timer after a synchronous hook runner failure", async () => {
+  const error = new Error("synchronous hook runner failure");
+  const setTimer = jest.spyOn(globalThis, "setInterval").mockReturnValue(1);
+  const clearTimer = jest.spyOn(globalThis, "clearInterval").mockImplementation(() => undefined);
+  const shutdown = { promise: Promise.reject(error), resolve: jest.fn(), reject: jest.fn() };
+  const onBeforeExit = createBeforeExit({
+    isActive: () => true,
+    isShuttingDown: () => false,
+    getShutdownPromise: jest.fn(),
+    beginShutdown: () => shutdown,
+    logSafely: jest.fn(),
+    runHooks: () => {
+      throw error;
+    },
+    onHooksFinished: jest.fn(),
+  });
+  try {
+    await expect(onBeforeExit(0)).rejects.toBe(error);
+    expect(clearTimer).toHaveBeenCalledWith(1);
+  } finally {
+    setTimer.mockRestore();
+    clearTimer.mockRestore();
+  }
+});

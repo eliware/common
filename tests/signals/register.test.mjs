@@ -83,6 +83,20 @@ describe("registerSignals", () => {
     ).toThrow(TypeError);
   });
 
+  test("rejects omitted options that differ from the active configuration", () => {
+    const registration = registerSignalsNamed({
+      processObj: mockProcess,
+      log: mocklog,
+      signals: ["USR1"],
+      signal: new AbortController().signal,
+    });
+
+    expect(() => registerSignalsNamed({ processObj: mockProcess, log: mocklog })).toThrow(
+      "Repeated registration must use the same lifecycle options",
+    );
+    registration.removeHandlers();
+  });
+
   test("rolls back process handlers when abort listener setup fails", () => {
     const signal = {
       aborted: false,

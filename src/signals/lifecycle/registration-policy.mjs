@@ -1,5 +1,4 @@
 const applyRegistrationPolicy = ({
-  options,
   registration,
   log,
   signals,
@@ -9,13 +8,12 @@ const applyRegistrationPolicy = ({
   shutdownHook,
 }) => {
   const conflicts =
-    (Object.hasOwn(options, "log") && registration.log !== log) ||
-    (Object.hasOwn(options, "signals") &&
-      (registration.signals.length !== signals.length ||
-        !registration.signals.every((name, index) => name === signals[index]))) ||
-    (Object.hasOwn(options, "exitCode") && registration.exitCode !== exitCode) ||
-    (Object.hasOwn(options, "exit") && registration.exit !== exit) ||
-    (Object.hasOwn(options, "signal") && registration.signal !== signal);
+    registration.log !== log ||
+    registration.signals.length !== signals.length ||
+    !registration.signals.every((name, index) => name === signals[index]) ||
+    registration.exitCode !== exitCode ||
+    registration.exit !== exit ||
+    registration.signal !== signal;
   if (conflicts) throw new TypeError("Repeated registration must use the same lifecycle options");
   if (shutdownHook) {
     if (registration.api.getShuttingDown()) {

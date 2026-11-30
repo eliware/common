@@ -15,6 +15,10 @@ test("finds the longest match at each position", () => {
   expect(matchSecretRanges("abcdef", ["abc", "abcdef"])).toEqual([[0, 6]]);
 });
 
+test("covers suffix secrets inside a longer secret", () => {
+  expect(matchSecretRanges("she", ["he", "she"])).toEqual([[0, 3]]);
+});
+
 test("returns no ranges when no non-empty secret matches", () => {
   expect(matchSecretRanges("safe", ["", "absent"])).toEqual([]);
 });
