@@ -7,6 +7,7 @@ import installHandlers from "./lifecycle/handlers.mjs";
 import createCleanup from "./lifecycle/cleanup.mjs";
 import createAbortRegistration from "./lifecycle/abort/registration.mjs";
 import rollbackRegistration from "./registration/rollback.mjs";
+import attachFailure from "../errors/failure.mjs";
 
 const registerSignals = (options = {}) => {
   const {
@@ -99,7 +100,19 @@ const registerSignals = (options = {}) => {
     abortRegistration.attach();
     log.debug("Registered Handlers", { signals: selected.join(", ") });
   } catch (error) {
-    rollbackRegistration(abortRegistration);
+    try {
+      rollbackRegistration(abortRegistration);
+    } catch (cleanupError) {
+      attachFailure(error, "cleanupError", cleanupError);
+      const recovery = {
+        removeHandlers: () => {
+          abortRegistration.removeHandlers();
+          deleteRegistration(processObj);
+        },
+      };
+      attachFailure(error, "registration", recovery);
+      setRegistration(processObj, { recovery });
+    }
     throw error;
   }
   return registration.api;

@@ -9,6 +9,7 @@ directives:
       - Run shutdown functions in order and continue after each function error.
       - Remove registered handlers when the supplied AbortSignal aborts.
       - Remove attempted handlers when listener setup fails.
+      - Keep setup rollback retryable when process or abort listener removal fails.
       - Keep repeated registration behavior stable for each process-like object.
       - Keep the public API, declarations, and documentation in agreement.
     donts:

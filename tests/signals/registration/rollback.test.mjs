@@ -1,14 +1,14 @@
 import { expect, test, jest } from "@jest/globals";
 import rollbackRegistration from "../../../src/signals/registration/rollback.mjs";
 
-test("attempts cleanup and suppresses its failure", () => {
+test("reports cleanup failure so registration can retain recovery state", () => {
   const abortRegistration = {
     removeHandlers: jest.fn(() => {
       throw new Error("cleanup failed");
     }),
   };
 
-  expect(() => rollbackRegistration(abortRegistration)).not.toThrow();
+  expect(() => rollbackRegistration(abortRegistration)).toThrow("cleanup failed");
   expect(abortRegistration.removeHandlers).toHaveBeenCalledTimes(1);
 });
 

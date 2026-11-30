@@ -1,7 +1,5 @@
 function rollbackRegistration(abortRegistration) {
-  try {
-    abortRegistration.removeHandlers();
-  } catch {}
+  abortRegistration.removeHandlers();
 }
 
 export default rollbackRegistration;

@@ -1,5 +1,6 @@
 import registerSignalsNamed from "../../src/signals/register.mjs";
 import { jest, test, expect, beforeEach, describe } from "@jest/globals";
+import createAbortListenerRollbackFixture from "../../test-fixtures/abort-listener-rollback.mjs";
 
 const registerSignalsDefault = registerSignalsNamed;
 
@@ -97,21 +98,30 @@ describe("registerSignals", () => {
     registration.removeHandlers();
   });
 
-  test("rolls back process handlers when abort listener setup fails", () => {
-    const signal = {
-      aborted: false,
-      addEventListener: jest.fn(() => {
-        throw new Error("abort setup failed");
-      }),
-      removeEventListener: jest.fn(),
-    };
-    expect(() =>
-      registerSignalsNamed({ processObj: mockProcess, signals: ["SIGTERM"], signal }),
-    ).toThrow("abort setup failed");
-    expect(mockProcess.off).toHaveBeenCalledTimes(2);
-    expect(signal.removeEventListener).toHaveBeenCalledWith("abort", expect.any(Function));
-    registerSignalsNamed({ processObj: mockProcess, signals: ["SIGTERM"] });
-    expect(mockProcess.on).toHaveBeenCalledTimes(4);
+  test("retains abort listener recovery when setup rollback removal fails", () => {
+    const { options, processListeners, abortListeners } =
+      createAbortListenerRollbackFixture(makeLog());
+    let setupError;
+    try {
+      registerSignalsNamed(options);
+    } catch (error) {
+      setupError = error;
+    }
+
+    expect(setupError).toHaveProperty("message", "abort setup failed");
+    expect(setupError).toHaveProperty("registration.removeHandlers");
+    expect([...processListeners.values()].flat()).toHaveLength(0);
+    expect(abortListeners.size).toBe(1);
+
+    const registration = registerSignalsNamed(options);
+    expect(registration.removed).toBe(false);
+    expect([...processListeners.values()].flat()).toHaveLength(2);
+    expect(abortListeners.size).toBe(1);
+
+    registration.removeHandlers();
+    expect(registration.removed).toBe(true);
+    expect([...processListeners.values()].flat()).toHaveLength(0);
+    expect(abortListeners.size).toBe(0);
   });
 
   test("rolls back process handlers when registration logging fails", () => {

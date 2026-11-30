@@ -31,7 +31,7 @@ Pass an empty `signals` array to disable signal listeners.
 The package also registers `beforeExit` cleanup.
 It removes duplicate signal names while keeping their first order.
 If listener setup fails, the package tries to remove listeners from that setup.
-If `processObj.on()` fails and rollback cannot remove a handler, the error includes `registration.removeHandlers()` for retry.
+If setup rollback cannot remove a process or abort listener, the error includes `registration.removeHandlers()` for retry.
 For an aborted signal, the function returns a removed registration.
 
 ## Cleanup order

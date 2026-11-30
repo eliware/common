@@ -10,7 +10,8 @@
 ### Fixed
 
 - Keep process error and signal cleanup retryable after listener removal or setup rollback fails.
-- Keep recovery handles available when process listener setup rollback cannot remove a handler.
+- Keep recovery handles when process listener setup rollback cannot remove a handler.
+- Keep abort listener recovery when setup rollback cannot remove its listener.
 - Keep sensitive object getter values unread during structured redaction and safe serialization.
 
 ### Breaking changes
