@@ -4,15 +4,19 @@
 
 ### Changed
 
-- Update `@eliware/test` to 16.0.0 and refresh the package lockfile.
-- Set the package and Docs development versions to 16.0.0.
-- Update repository specifications to version 16.0.
-- Expand package metadata and README text to describe all maintained API areas.
-- Accept nested `redact.keys` in custom logger options, with top-level `keys` taking precedence.
+- Upgrade the package and `@eliware/test` to 16.0.0, refresh dependencies, and align metadata with Convention 16.
+- Accept `redact.keys` in `createLogger()`. When both key options appear, top-level `keys` controls redaction.
 
 ### Fixed
 
-- Structured redaction and safe serialization skip sensitive property getters.
+- Keep process error and signal cleanup retryable after listener removal or setup rollback fails.
+- Keep recovery handles available when process listener setup rollback cannot remove a handler.
+- Keep sensitive object getter values unread during structured redaction and safe serialization.
+
+### Breaking changes
+
+- Require `removeEventListener()` on AbortSignal-like values passed to `registerSignals()`.
+- Reject repeated `registerSignals()` calls when their lifecycle options do not match the active registration.
 
 ## 15.2.0 — 2026-11-27
 
