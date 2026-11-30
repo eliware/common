@@ -1,5 +1,14 @@
 # Release Notes
 
+## 16.0.0 — 2026-11-30
+
+### Changed
+
+- Update `@eliware/test` to 16.0.0 and refresh the package lockfile.
+- Set the package and Docs development versions to 16.0.0.
+- Update repository specifications to version 16.0.
+- Expand package metadata and README text to describe all maintained API areas.
+
 ## 15.2.0 — 2026-11-27
 
 ### Added

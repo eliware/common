@@ -1,4 +1,4 @@
-version: "15.0"
+version: "16.0"
 description: Defines requirements for the consolidated Eliware common package.
 directives:
   - id: E-199.0

@@ -2,7 +2,7 @@
 
 ## @eliware/common [![npm](https://img.shields.io/npm/v/@eliware/common)](https://www.npmjs.com/package/@eliware/common) [![License](https://img.shields.io/github/license/eliware/common)](https://github.com/eliware/common/blob/main/LICENSE) [![CI](https://github.com/eliware/common/actions/workflows/ci.yaml/badge.svg)](https://github.com/eliware/common/actions/workflows/ci.yaml)
 
-A shared ESM compatibility package for Eliware filesystem, path, logging, error, and signal APIs.
+Shared native ESM utilities for filesystem access, redaction, logging, paths, process errors, signals, and Snowflake IDs.
 
 ## Table of Contents
 

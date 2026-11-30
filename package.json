@@ -1,17 +1,18 @@
 {
   "name": "@eliware/common",
-  "version": "15.2.0",
+  "version": "16.0.0",
   "type": "module",
-  "description": "A shared ESM compatibility package for Eliware filesystem, path, logging, error, and signal APIs.",
+  "description": "Shared native ESM utilities for filesystem access, redaction, logging, paths, process errors, signals, and Snowflake IDs.",
   "keywords": [
     "nodejs",
-    "common utilities",
-    "compatibility",
+    "shared utilities",
     "filesystem",
+    "redaction",
     "logging",
-    "path utilities",
-    "error handling",
-    "signal handling",
+    "paths",
+    "process errors",
+    "signals",
+    "snowflake",
     "esm",
     "typescript"
   ],
@@ -48,7 +49,7 @@
     "winston": "^3.19.0"
   },
   "devDependencies": {
-    "@eliware/test": "^15.2.0",
+    "@eliware/test": "^16.0.0",
     "typescript": "^7.0.2"
   },
   "jest": {
