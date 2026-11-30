@@ -50,7 +50,7 @@ test("keeps cleanup retryable when process listener removal throws", () => {
 
   registration.removeHandlers();
   expect(registration.removed).toBe(true);
-  expect(processObj.off).toHaveBeenCalledTimes(4);
+  expect(processObj.off).toHaveBeenCalledTimes(2);
 });
 
 test("continues removing listeners after one removal fails", () => {
@@ -70,7 +70,7 @@ test("continues removing listeners after one removal fails", () => {
 
   registration.removeHandlers();
   expect(registration.removed).toBe(true);
-  expect(processObj.off).toHaveBeenCalledTimes(6);
+  expect(processObj.off).toHaveBeenCalledTimes(3);
 });
 
 test("keeps the first cleanup error when multiple removals fail", () => {

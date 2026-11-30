@@ -7,7 +7,9 @@ test("attaches the abort listener and runs it for an aborted signal", () => {
 
   attachAbortListener({ signal, abortListener });
 
-  expect(signal.addEventListener).toHaveBeenCalledWith("abort", abortListener, { once: true });
+  expect(signal.addEventListener).toHaveBeenCalledWith("abort", expect.any(Function), {
+    once: true,
+  });
   expect(abortListener).toHaveBeenCalledTimes(1);
 });
 

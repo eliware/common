@@ -1,9 +1,18 @@
-function attachAbortListener({ signal, abortListener }) {
+function attachAbortListener({ signal, abortListener, onAttach }) {
   if (!signal || !abortListener) return;
   if (typeof signal.addEventListener !== "function")
     throw new TypeError("signal must provide addEventListener");
-  signal.addEventListener("abort", abortListener, { once: true });
-  if (signal.aborted) abortListener();
+  let adding = true;
+  let firedWhileAdding = false;
+  const listener = () => {
+    if (adding) firedWhileAdding = true;
+    abortListener();
+  };
+  onAttach?.(listener);
+  signal.addEventListener("abort", listener, { once: true });
+  adding = false;
+  if (firedWhileAdding) signal.removeEventListener("abort", listener);
+  else if (signal.aborted) listener();
 }
 
 export default attachAbortListener;

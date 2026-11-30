@@ -34,11 +34,9 @@ test("skips abort listener attachment after removal", () => {
 test("attaches a signal and removes handlers when it is aborted", () => {
   const options = makeOptions({ signal: { addEventListener: jest.fn(), aborted: true } });
   finalizeRegistration(options);
-  expect(options.signal.addEventListener).toHaveBeenCalledWith(
-    "abort",
-    options.registration.removeHandlers,
-    { once: true },
-  );
+  expect(options.signal.addEventListener).toHaveBeenCalledWith("abort", expect.any(Function), {
+    once: true,
+  });
   expect(options.registration.removeHandlers).toHaveBeenCalledTimes(1);
 });
 

@@ -7,13 +7,21 @@ function removeProcessHandlers({
   onBeforeExit,
   deactivate,
   deleteRegistration,
+  removedHandlers = new Set(),
 }) {
   deactivate();
   let removalError;
   const handlers = [...listeners, ["beforeExit", onBeforeExit]];
   for (const [name, listener] of handlers) {
+    if (removedHandlers.has(listener)) continue;
     try {
-      removeSignalListener({ processObj, event: name, handler: listener });
+      removeSignalListener({
+        processObj,
+        event: name,
+        handler: listener,
+        markDetached: () => removedHandlers.add(listener),
+      });
+      removedHandlers.add(listener);
     } catch (error) {
       removalError ??= error;
     }

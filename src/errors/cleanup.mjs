@@ -13,6 +13,7 @@ function createCleanup({
   registration,
   detachedEvents,
 }) {
+  let abortListener = null;
   const removeHandlersFromProcess = createHandlerRemoval({
     processObj,
     remove,
@@ -25,14 +26,14 @@ function createCleanup({
     createRegistrationState.setRegistrationRemoved(registration, true);
     try {
       removeHandlersFromProcess();
-      removeAbortListener({ signal, abortListener: removeHandlers });
+      removeAbortListener({ signal, abortListener: abortListener ?? removeHandlers });
       finalizeCleanup({ registrations, processObj });
     } catch (error) {
       createRegistrationState.setRegistrationRemoved(registration, false);
       throw error;
     }
   };
-  return { removeHandlers };
+  return { removeHandlers, setAbortListener: (listener) => (abortListener = listener) };
 }
 
 export default createCleanup;

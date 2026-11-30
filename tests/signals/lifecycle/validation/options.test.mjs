@@ -54,6 +54,15 @@ test("requires a valid abort signal", () => {
   ).toThrow("signal must provide addEventListener");
 });
 
+test("requires abort listener removal support", () => {
+  expect(() =>
+    validateOptions({
+      processObj: { on() {}, off() {}, listeners: () => [] },
+      signal: { addEventListener() {} },
+    }),
+  ).toThrow("signal must provide removeEventListener");
+});
+
 test("requires a process removal method", () => {
   expect(() => validateOptions({ processObj: { on() {} } })).toThrow(
     "processObj.off must be a function",

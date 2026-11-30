@@ -67,7 +67,14 @@ function registerHandlers({
     isCleanupPending: setupState.isCleanupPending,
     markSetupComplete: setupState.markSetupComplete,
   });
-  return finalizeRegistration({ signal, log, registration, registrations, processObj });
+  return finalizeRegistration({
+    signal,
+    log,
+    registration,
+    registrations,
+    processObj,
+    setAbortListener: cleanup.setAbortListener,
+  });
 }
 
 export { defaultEvents };

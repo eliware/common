@@ -11,8 +11,13 @@ const validateOptions = ({ processObj, shutdownHook, signal }) => {
   if (shutdownHook !== undefined && typeof shutdownHook !== "function") {
     throw new TypeError("shutdownHook must be a function");
   }
-  if (signal !== undefined && (!signal || typeof signal.addEventListener !== "function")) {
-    throw new TypeError("signal must provide addEventListener");
+  if (signal !== undefined) {
+    if (!signal || typeof signal.addEventListener !== "function") {
+      throw new TypeError("signal must provide addEventListener");
+    }
+    if (typeof signal.removeEventListener !== "function") {
+      throw new TypeError("signal must provide removeEventListener");
+    }
   }
 };
 
