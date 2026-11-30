@@ -1,11 +1,9 @@
-import inspectEntries from "./entries.mjs";
+import inspectErrorProperties from "./properties-from-error.mjs";
 
 function inspectErrorFields(error, maxKeys = Infinity) {
-  const inspected = inspectEntries(error, maxKeys);
+  const inspected = inspectErrorProperties(error, maxKeys);
   if (inspected.failed) return { fields: [], failed: true, truncated: false };
-  const { entries, keys } = inspected;
-  const values = new Map(entries);
-  const enumerableKeys = new Set(keys);
+  const { entries, values, enumerableKeys } = inspected;
   const fields = [];
   let retained = entries.length;
   let truncated = false;

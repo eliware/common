@@ -1,9 +1,6 @@
 import logger from "../log/index.mjs";
 import { defaultEvents } from "./constants.mjs";
-import normalizeEvents from "./validation/events.mjs";
-import validateProcessObject from "./validation/process-object.mjs";
-import validateLogger from "./validation/logger.mjs";
-import validateSignal from "./validation/signal.mjs";
+import validateRegistrationOptions from "./registration/validate-options.mjs";
 import createCleanup from "./cleanup.mjs";
 import createEventHandlers from "./event-handlers.mjs";
 import createRegistrationLifecycle from "./registration/lifecycle.mjs";
@@ -22,10 +19,7 @@ function registerHandlers({
   once = false,
   signal,
 } = {}) {
-  const selected = normalizeEvents(events);
-  const remove = validateProcessObject(processObj);
-  validateLogger(log);
-  validateSignal(signal);
+  const { selected, remove } = validateRegistrationOptions({ processObj, log, events, signal });
   const existing = registrations.get(processObj);
   if (existing) {
     if (!existing.ready) throw new Error("registration setup is incomplete");

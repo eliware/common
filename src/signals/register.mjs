@@ -6,6 +6,7 @@ import createShutdown from "./lifecycle/shutdown.mjs";
 import installHandlers from "./lifecycle/handlers.mjs";
 import createCleanup from "./lifecycle/cleanup.mjs";
 import createAbortRegistration from "./lifecycle/abort/registration.mjs";
+import rollbackRegistration from "./registration/rollback.mjs";
 
 const registerSignals = (options = {}) => {
   const {
@@ -65,9 +66,7 @@ const registerSignals = (options = {}) => {
     abortRegistration.attach();
     log.debug("Registered Handlers", { signals: selected.join(", ") });
   } catch (error) {
-    try {
-      abortRegistration.removeHandlers();
-    } catch {}
+    rollbackRegistration(abortRegistration);
     throw error;
   }
   return registration.api;
