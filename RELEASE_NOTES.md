@@ -8,6 +8,11 @@
 - Set the package and Docs development versions to 16.0.0.
 - Update repository specifications to version 16.0.
 - Expand package metadata and README text to describe all maintained API areas.
+- Accept nested `redact.keys` in custom logger options, with top-level `keys` taking precedence.
+
+### Fixed
+
+- Structured redaction and safe serialization skip sensitive property getters.
 
 ## 15.2.0 — 2026-11-27
 

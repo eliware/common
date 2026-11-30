@@ -1,4 +1,5 @@
 import safeSerialize from "../../../src/redact/serialization/safe-serialize.mjs";
+import { jest } from "@jest/globals";
 
 test("serializes primitives and redacts nested keys", () => {
   expect(safeSerialize({ token: "secret", nested: { id: 2 }, big: 2n })).toEqual({
@@ -6,6 +7,24 @@ test("serializes primitives and redacts nested keys", () => {
     nested: { id: 2 },
     big: "2n",
   });
+});
+
+test("does not read sensitive object getters", () => {
+  const input = {};
+  const getter = jest.fn(() => "private");
+  Object.defineProperty(input, "token", { enumerable: true, get: getter });
+
+  expect(safeSerialize(input)).toEqual({ token: "[REDACTED]" });
+  expect(getter).not.toHaveBeenCalled();
+});
+
+test("does not read sensitive error property getters", () => {
+  const input = new Error("failed");
+  const getter = jest.fn(() => "private");
+  Object.defineProperty(input, "token", { enumerable: true, get: getter });
+
+  expect(safeSerialize(input)).toMatchObject({ token: "[REDACTED]" });
+  expect(getter).not.toHaveBeenCalled();
 });
 
 test("serializes arrays without calling their overridable methods", () => {

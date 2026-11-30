@@ -1,8 +1,8 @@
 import addTruncationMarker from "./add-truncation-marker.mjs";
 import inspectErrorFields from "./inspect/error-fields.mjs";
 
-function copyErrorFields(error, maxKeys, mapValue) {
-  const inspected = inspectErrorFields(error, maxKeys);
+function copyErrorFields(error, maxKeys, mapValue, shouldSkipValue) {
+  const inspected = inspectErrorFields(error, maxKeys, shouldSkipValue);
   if (inspected.failed) return {};
   const output = {};
   for (const [key, value] of inspected.fields) {

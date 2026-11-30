@@ -1,4 +1,5 @@
 import redactObject from "../../../../src/redact/structured/redact/object.mjs";
+import { jest } from "@jest/globals";
 import normalizePolicy from "../../../../src/redact/policy/normalize-policy.mjs";
 import { DEFAULT_LIMITS } from "../../../../src/redact/limits/default-limits.mjs";
 
@@ -11,6 +12,17 @@ test("redacts sensitive object properties", () => {
   );
 
   expect(output).toEqual({ token: "[REDACTED]", visible: "value" });
+});
+
+test("does not read sensitive object getters", () => {
+  const input = {};
+  const getter = jest.fn(() => "secret");
+  Object.defineProperty(input, "token", { enumerable: true, get: getter });
+
+  expect(redactObject(input, normalizePolicy(), DEFAULT_LIMITS, (value) => value)).toEqual({
+    token: "[REDACTED]",
+  });
+  expect(getter).not.toHaveBeenCalled();
 });
 
 test("marks object properties omitted by maxKeys", () => {

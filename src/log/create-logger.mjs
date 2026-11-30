@@ -9,8 +9,9 @@ const createLogger = ({
   format = "text",
   timestamp = false,
   keys,
+  redact,
 } = {}) => {
-  const options = normalizeLoggerOptions({ level, transports, format, timestamp, keys });
+  const options = normalizeLoggerOptions({ level, transports, format, timestamp, keys, redact });
   validateLoggerOptions(options);
   return patchLoggerLevels(buildLogger(options));
 };

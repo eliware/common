@@ -17,6 +17,7 @@ export declare function createLogger(options?: {
   format?: "text" | "json";
   timestamp?: boolean;
   keys?: string[];
+  redact?: { keys?: string[] };
 }): import("winston").Logger & {
   debug(message: unknown, meta?: unknown, ...args: unknown[]): import("winston").Logger;
   info(message: unknown, meta?: unknown, ...args: unknown[]): import("winston").Logger;

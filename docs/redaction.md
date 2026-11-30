@@ -58,7 +58,7 @@ Non-finite limits use their defaults.
 The function replaces cycles with `[CIRCULAR]` by default.
 It marks omitted object properties with `__truncated` and omitted array entries with `[TRUNCATED]`.
 It chooses a numeric suffix when an object has a `__truncated` property.
-It does not read values for sensitive array entries.
+It does not read values for sensitive object properties or array entries.
 
 ## Redact headers
 

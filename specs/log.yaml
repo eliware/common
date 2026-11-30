@@ -5,6 +5,7 @@ directives:
     dos:
       - Provide default and named log exports, createLogger(), and safeSerialize().
       - Let callers set levels, Winston transports, output formats, timestamps, and child context.
+      - Accept sensitive property names through keys or redact.keys.
       - Put primitive and array metadata in a value field.
       - Reject unsupported options with TypeErrors.
       - Redact metadata fields that match configured sensitive keys.

@@ -1,7 +1,7 @@
 import inspectEntries from "./entries.mjs";
 
-function inspectErrorProperties(error, maxKeys = Infinity) {
-  const inspected = inspectEntries(error, maxKeys);
+function inspectErrorProperties(error, maxKeys = Infinity, shouldSkipValue) {
+  const inspected = inspectEntries(error, maxKeys, shouldSkipValue);
   if (inspected.failed) return inspected;
   return {
     ...inspected,

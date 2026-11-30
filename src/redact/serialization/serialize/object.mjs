@@ -3,7 +3,9 @@ import addTruncationMarker from "../../inspection/add-truncation-marker.mjs";
 
 function serializeObject(value, policy, limits, seen, depth, serialize) {
   const output = {};
-  const inspected = inspectEntries(value, limits.maxKeys);
+  const inspected = inspectEntries(value, limits.maxKeys, (key) =>
+    policy.keys.has(key.toLowerCase()),
+  );
   if (inspected.failed) return {};
   for (const [key, child] of inspected.entries) {
     Object.defineProperty(output, key, {

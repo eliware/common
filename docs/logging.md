@@ -20,13 +20,14 @@ The root package and `@eliware/common/log` subpath export the logger APIs.
 
 ## Configure a logger
 
-| Option       | Default                  | Purpose                           |
-| ------------ | ------------------------ | --------------------------------- |
-| `level`      | `info`                   | Set the minimum Winston level.    |
-| `transports` | Console transport        | Set Winston output transports.    |
-| `format`     | `text`                   | Select `text` or `json` output.   |
-| `timestamp`  | `false`                  | Add timestamps to JSON output.    |
-| `keys`       | Standard sensitive names | Set property names for redaction. |
+| Option        | Default                  | Purpose                                          |
+| ------------- | ------------------------ | ------------------------------------------------ |
+| `level`       | `info`                   | Set the minimum Winston level.                   |
+| `transports`  | Console transport        | Set Winston output transports.                   |
+| `format`      | `text`                   | Select `text` or `json` output.                  |
+| `timestamp`   | `false`                  | Add timestamps to JSON output.                   |
+| `keys`        | Standard sensitive names | Set property names for redaction.                |
+| `redact.keys` | None                     | Set property names in a nested redaction object. |
 
 The logger uses Winston levels: `error`, `warn`, `info`, `http`, `verbose`, `debug`, and `silly`.
 Winston filters records with a lower level than the configured level.
@@ -39,7 +40,8 @@ Use `logger.child(context)` to add shared context to a child logger.
 ## Redact and serialize metadata
 
 The logger redacts standard sensitive keys when `keys` is omitted.
-When callers set `keys`, those names replace the standard sensitive keys.
+When callers set `keys` or `redact.keys`, those names replace the standard sensitive keys.
+The top-level `keys` option takes precedence when both options appear.
 The logger serializes metadata defensively.
 Use `safeSerialize(value, options)` when an application requires a bounded representation before logging.
 The function does not call `toJSON`.

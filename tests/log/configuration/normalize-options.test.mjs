@@ -20,3 +20,15 @@ test("handles omitted redaction keys", () => {
       .redact,
   ).toEqual({});
 });
+
+test("normalizes nested redaction keys", () => {
+  expect(
+    normalizeLoggerOptions({
+      level: "info",
+      transports: [],
+      format: "text",
+      timestamp: false,
+      redact: { keys: ["sessionId"] },
+    }).redact,
+  ).toEqual({ keys: ["sessionId"] });
+});

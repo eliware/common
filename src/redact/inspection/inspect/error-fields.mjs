@@ -1,7 +1,7 @@
 import inspectErrorProperties from "./properties-from-error.mjs";
 
-function inspectErrorFields(error, maxKeys = Infinity) {
-  const inspected = inspectErrorProperties(error, maxKeys);
+function inspectErrorFields(error, maxKeys = Infinity, shouldSkipValue = () => false) {
+  const inspected = inspectErrorProperties(error, maxKeys, shouldSkipValue);
   if (inspected.failed) return { fields: [], failed: true, truncated: false };
   const { entries, values, enumerableKeys } = inspected;
   const fields = [];
@@ -9,6 +9,10 @@ function inspectErrorFields(error, maxKeys = Infinity) {
   let truncated = false;
 
   for (const key of ["name", "message", "stack"]) {
+    if (shouldSkipValue(key)) {
+      fields.push([key, undefined]);
+      continue;
+    }
     let value;
     if (enumerableKeys.has(key)) {
       if (!values.has(key)) {

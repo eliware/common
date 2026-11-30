@@ -3,7 +3,9 @@ import inspectEntries from "../../inspection/inspect/entries.mjs";
 
 function redactObject(value, policy, limits, redactChild) {
   const output = {};
-  const inspected = inspectEntries(value, limits.maxKeys);
+  const inspected = inspectEntries(value, limits.maxKeys, (key) =>
+    policy.keys.has(key.toLowerCase()),
+  );
   if (inspected.failed) return {};
 
   for (const [key, child] of inspected.entries) {
