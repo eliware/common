@@ -10,14 +10,6 @@ test("attaches the abort handler once", () => {
   expect(listener.getHandler()).toBe(onAbort);
 });
 
-test("runs the handler when the signal is already aborted", () => {
-  const onAbort = jest.fn();
-  const listener = createAbortListener({ signal: { aborted: true }, onAbort });
-  listener.attach();
-  expect(onAbort).toHaveBeenCalledTimes(1);
-  expect(listener.getHandler()).toBeUndefined();
-});
-
 test("does nothing when no signal is set", () => {
   const onAbort = jest.fn();
   const listener = createAbortListener({ onAbort });

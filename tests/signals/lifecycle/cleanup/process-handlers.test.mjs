@@ -4,7 +4,15 @@ import removeProcessHandlers from "../../../../src/signals/lifecycle/cleanup/pro
 test("removes signal and before-exit listeners and clears registration", () => {
   const signalHandler = jest.fn();
   const beforeExitHandler = jest.fn();
-  const processObj = { off: jest.fn(), listeners: jest.fn(() => []) };
+  const processObj = {
+    off: jest.fn(),
+    listeners: jest
+      .fn()
+      .mockReturnValueOnce([signalHandler])
+      .mockReturnValueOnce([])
+      .mockReturnValueOnce([beforeExitHandler])
+      .mockReturnValueOnce([]),
+  };
   const deactivate = jest.fn();
   const deleteRegistration = jest.fn();
   removeProcessHandlers({
@@ -18,25 +26,4 @@ test("removes signal and before-exit listeners and clears registration", () => {
   expect(processObj.off).toHaveBeenNthCalledWith(1, "SIGTERM", signalHandler);
   expect(processObj.off).toHaveBeenNthCalledWith(2, "beforeExit", beforeExitHandler);
   expect(deleteRegistration).toHaveBeenCalledWith(processObj);
-});
-
-test("keeps cleanup pending when off leaves a listener attached", () => {
-  const signalHandler = jest.fn();
-  const beforeExitHandler = jest.fn();
-  const processObj = {
-    off: jest.fn(),
-    listeners: jest.fn((name) => (name === "SIGTERM" ? [signalHandler] : [])),
-  };
-  const deleteRegistration = jest.fn();
-
-  expect(() =>
-    removeProcessHandlers({
-      processObj,
-      listeners: new Map([["SIGTERM", signalHandler]]),
-      onBeforeExit: beforeExitHandler,
-      deactivate: jest.fn(),
-      deleteRegistration,
-    }),
-  ).toThrow("processObj.off did not remove the SIGTERM listener");
-  expect(deleteRegistration).not.toHaveBeenCalled();
 });

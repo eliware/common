@@ -21,6 +21,16 @@ test("logs successful registration", () => {
   expect(options.log.debug).toHaveBeenCalledWith("Handler setup is complete");
 });
 
+test("skips abort listener attachment after removal", () => {
+  const signal = { addEventListener: jest.fn() };
+  const options = makeOptions({ signal });
+  options.registration.removed = true;
+
+  finalizeRegistration(options);
+
+  expect(signal.addEventListener).not.toHaveBeenCalled();
+});
+
 test("attaches a signal and removes handlers when it is aborted", () => {
   const options = makeOptions({ signal: { addEventListener: jest.fn(), aborted: true } });
   finalizeRegistration(options);

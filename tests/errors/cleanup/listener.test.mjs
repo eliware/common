@@ -60,6 +60,22 @@ test("rejects removal when the handler is not attached", () => {
   expect(processObj.off).not.toHaveBeenCalled();
 });
 
+test("allows an already absent listener when configured", () => {
+  const handler = jest.fn();
+  const processObj = { off: jest.fn(), listeners: jest.fn(() => []) };
+
+  expect(() =>
+    removeProcessListener({
+      processObj,
+      remove: "off",
+      event: "warning",
+      handler,
+      allowMissing: true,
+    }),
+  ).not.toThrow();
+  expect(processObj.off).toHaveBeenCalledWith("warning", handler);
+});
+
 test("preserves removal failures after the source detaches the handler", () => {
   const handler = jest.fn();
   let attached = true;
