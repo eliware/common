@@ -48,7 +48,8 @@ Read [repository requirements](specs/README.md) before changing maintained files
 
 ## Testing
 
-Run `npm test` to validate the package, tests, types, and published contents.
+Run `npm test` for aggregate tests, lint, format, dependency, and package checks.
+Run `npm run typecheck` to check TypeScript declarations.
 
 ## Troubleshooting
 

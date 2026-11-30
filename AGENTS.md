@@ -14,7 +14,7 @@ Use `README.md`, `docs/README.md`, and `specs/README.md` to find maintained file
 
 ## Development
 
-Keep each source and test module focused on one responsibility. Keep public documentation aligned with maintained behavior.
+Follow the matching behavior specification when you change a library.
 
 ## Validation
 

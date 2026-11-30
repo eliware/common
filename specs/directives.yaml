@@ -7,7 +7,7 @@ directives:
       - Keep each library implementation under its matching src/ subfolder.
       - Keep each library test under its matching tests/ subfolder.
       - Keep the package entry point and declaration file under src/.
-      - Keep library behavior requirements in specs/libraries/.
+      - Keep library behavior requirements in matching specifications under specs/.
       - Keep documentation for every library in this package documentation.
       - Use native ESM and support Node.js 26 or later.
       - Keep runtime behavior, declarations, tests, and documentation in agreement.
