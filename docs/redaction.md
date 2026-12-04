@@ -59,6 +59,7 @@ The function replaces cycles with `[CIRCULAR]` by default.
 It marks omitted object properties with `__truncated` and omitted array entries with `[TRUNCATED]`.
 It chooses a numeric suffix when an object has a `__truncated` property.
 It does not read values for sensitive object properties or array entries.
+When it copies array properties, it omits non-sensitive function-valued properties.
 
 ## Redact headers
 
