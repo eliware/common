@@ -1,4 +1,4 @@
-import removeProcessListener from "./listener.mjs";
+import removeProcessListener from "../../process-events/removal.mjs";
 
 function removeAttachedHandlers({ processObj, remove, events, handlers, shouldSkip, markRemoved }) {
   let removalError;

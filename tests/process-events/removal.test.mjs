@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import removeProcessListener from "../../../src/errors/cleanup/listener.mjs";
+import removeProcessListener from "../../src/process-events/removal.mjs";
 
 test("removes the selected process listener", () => {
   const handler = jest.fn();

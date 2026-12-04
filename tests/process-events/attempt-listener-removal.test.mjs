@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import attemptListenerRemoval from "../../../src/errors/cleanup/attempt-listener-removal.mjs";
+import attemptListenerRemoval from "../../src/process-events/attempt-listener-removal.mjs";
 
 test("reports a successful listener removal", () => {
   const handler = jest.fn();

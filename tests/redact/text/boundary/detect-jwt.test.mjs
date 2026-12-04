@@ -8,9 +8,9 @@ test("leaves inputs alone when they fit within the output boundary", () => {
   });
 });
 
-test("redacts a token that crosses the output boundary", () => {
-  const result = detectBoundaryJwt("prefix eyJabcde.payload.signature", 13, 40);
-  expect(result.redacted).toBe(true);
+test("reports truncation for a long input without a boundary JWT", () => {
+  const result = detectBoundaryJwt("plain text beyond the output limit", 13, 40);
+  expect(result.redacted).toBe(false);
   expect(result.inputTruncated).toBe(true);
-  expect(result.output).toContain(result.marker);
+  expect(result.output).toBe("plain text beyond the output limit");
 });

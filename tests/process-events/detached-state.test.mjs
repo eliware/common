@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals";
-import markDetachedAfterRemoval from "../../../src/errors/cleanup/detached-state.mjs";
-import reconcileListenerRemoval from "../../../src/errors/cleanup/reconcile-listener-removal.mjs";
+import markDetachedAfterRemoval from "../../src/process-events/detached-state.mjs";
+import reconcileListenerRemoval from "../../src/process-events/reconcile-listener-removal.mjs";
 
 test("marks a handler detached when the source no longer lists it", () => {
   const handler = jest.fn();

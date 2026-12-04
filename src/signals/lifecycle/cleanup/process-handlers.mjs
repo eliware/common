@@ -1,5 +1,5 @@
 import clearRegistration from "./registration.mjs";
-import removeSignalListener from "./listener.mjs";
+import removeProcessListener from "../../../process-events/removal.mjs";
 
 function removeProcessHandlers({
   processObj,
@@ -15,11 +15,13 @@ function removeProcessHandlers({
   for (const [name, listener] of handlers) {
     if (removedHandlers.has(listener)) continue;
     try {
-      removeSignalListener({
+      removeProcessListener({
         processObj,
+        remove: "off",
         event: name,
         handler: listener,
         markDetached: () => removedHandlers.add(listener),
+        allowMissing: true,
       });
       removedHandlers.add(listener);
     } catch (error) {

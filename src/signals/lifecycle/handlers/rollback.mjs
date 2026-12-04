@@ -1,4 +1,4 @@
-import removeSignalListener from "../cleanup/listener.mjs";
+import removeProcessListener from "../../../process-events/removal.mjs";
 
 function rollbackHandlers(processObj, listeners, beforeExitListener) {
   const removed = new Set();
@@ -11,11 +11,13 @@ function rollbackHandlers(processObj, listeners, beforeExitListener) {
     for (const [event, handler] of handlers) {
       if (removed.has(handler)) continue;
       try {
-        removeSignalListener({
+        removeProcessListener({
           processObj,
+          remove: "off",
           event,
           handler,
           markDetached: () => removed.add(handler),
+          allowMissing: true,
         });
         removed.add(handler);
       } catch (error) {
