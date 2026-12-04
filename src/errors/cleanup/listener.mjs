@@ -1,4 +1,5 @@
 import markDetachedAfterRemoval from "./detached-state.mjs";
+import attemptListenerRemoval from "./attempt-listener-removal.mjs";
 
 function removeProcessListener({
   processObj,
@@ -14,16 +15,10 @@ function removeProcessListener({
   if (!attachedListeners.includes(handler) && !allowMissing)
     throw new Error(`processObj did not contain listener for ${event}`);
 
-  let result;
-  try {
-    result = processObj[remove](event, handler);
-  } catch (error) {
+  const removal = attemptListenerRemoval({ processObj, remove, event, handler });
+  if (removal.failed) {
     markDetachedAfterRemoval({ processObj, event, handler, markDetached });
-    throw error;
-  }
-  if (result === false) {
-    markDetachedAfterRemoval({ processObj, event, handler, markDetached });
-    throw new Error(`processObj rejected removal for ${event}`);
+    throw removal.error;
   }
   const listeners = processObj.listeners(event);
   if (!Array.isArray(listeners)) throw new TypeError("processObj.listeners must return an array");

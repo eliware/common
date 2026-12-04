@@ -1,17 +1,14 @@
 import redactJwtAtBoundary, { boundedJwtMarker } from "./jwt.mjs";
+import prepareBoundaryScanInput from "./scan-input.mjs";
 
 function detectBoundaryJwt(input, maxLength, processingLimit) {
-  const inputTruncated = input.length > maxLength;
-  if (!inputTruncated)
-    return { output: input, redacted: false, marker: boundedJwtMarker, inputTruncated };
+  const boundaryInput = prepareBoundaryScanInput(input, maxLength, processingLimit);
+  if (!boundaryInput.inputTruncated)
+    return { output: input, redacted: false, marker: boundedJwtMarker, inputTruncated: false };
   return {
-    ...redactJwtAtBoundary(
-      input.slice(0, processingLimit),
-      maxLength,
-      input.length > processingLimit,
-    ),
+    ...redactJwtAtBoundary(boundaryInput.value, maxLength, boundaryInput.inputContinues),
     marker: boundedJwtMarker,
-    inputTruncated,
+    inputTruncated: true,
   };
 }
 
