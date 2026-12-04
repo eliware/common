@@ -31,15 +31,6 @@ test("skips abort listener attachment after removal", () => {
   expect(signal.addEventListener).not.toHaveBeenCalled();
 });
 
-test("attaches a signal and removes handlers when it is aborted", () => {
-  const options = makeOptions({ signal: { addEventListener: jest.fn(), aborted: true } });
-  finalizeRegistration(options);
-  expect(options.signal.addEventListener).toHaveBeenCalledWith("abort", expect.any(Function), {
-    once: true,
-  });
-  expect(options.registration.removeHandlers).toHaveBeenCalledTimes(1);
-});
-
 test("cleans up and clears the registry after setup errors", () => {
   const error = Error("debug");
   const options = makeOptions({

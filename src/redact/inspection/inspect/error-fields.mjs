@@ -1,4 +1,5 @@
 import inspectErrorProperties from "./properties-from-error.mjs";
+import inspectStandardErrorField from "./standard-field.mjs";
 
 function inspectErrorFields(error, maxKeys = Infinity, shouldSkipValue = () => false) {
   const inspected = inspectErrorProperties(error, maxKeys, shouldSkipValue);
@@ -25,12 +26,12 @@ function inspectErrorFields(error, maxKeys = Infinity, shouldSkipValue = () => f
         truncated = true;
         continue;
       }
-      try {
-        value = error[key];
-      } catch {
+      const standardField = inspectStandardErrorField(error, key);
+      if (standardField.failed) {
         truncated = true;
         continue;
       }
+      value = standardField.value;
       retained++;
     }
     if (key === "stack" && !value) continue;
