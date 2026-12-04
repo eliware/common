@@ -3,14 +3,12 @@ import { defaultEvents } from "./constants.mjs";
 import validateRegistrationOptions from "./registration/validate-options.mjs";
 import createCleanup from "./cleanup.mjs";
 import createEventHandlers from "./event-handlers.mjs";
-import createRegistrationLifecycle from "./registration/lifecycle.mjs";
+import registrations from "./registration/lifecycle.mjs";
 import createRegistrationState from "./registration/state.mjs";
 import createEventState from "./registration/events.mjs";
 import createRegistrationSetupState from "./registration/setup-state.mjs";
 import installHandlers from "./setup.mjs";
 import finalizeRegistration from "./finalize.mjs";
-
-const registrations = createRegistrationLifecycle();
 
 function registerHandlers({
   processObj = process,
@@ -21,10 +19,7 @@ function registerHandlers({
 } = {}) {
   const { selected, remove } = validateRegistrationOptions({ processObj, log, events, signal });
   const existing = registrations.get(processObj);
-  if (existing) {
-    if (!existing.ready) throw new Error("registration setup is incomplete");
-    return existing;
-  }
+  if (existing) return existing;
   const add = once && typeof processObj.once === "function" ? "once" : "on";
   const oneShot = once;
   const registration = createRegistrationState();

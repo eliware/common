@@ -1,18 +1,19 @@
 import createRegistrationRegistry from "./registry.mjs";
 
-function createRegistrationLifecycle() {
-  const registrations = createRegistrationRegistry();
-  return {
-    get(processObj) {
-      return registrations.get(processObj);
-    },
-    set(processObj, registration) {
-      registrations.set(processObj, registration);
-    },
-    delete(processObj) {
-      return registrations.delete(processObj);
-    },
-  };
+const registrations = createRegistrationRegistry();
+
+function getRegistration(processObj) {
+  const registration = registrations.get(processObj);
+  if (registration && !registration.ready) throw new Error("registration setup is incomplete");
+  return registration;
 }
 
-export default createRegistrationLifecycle;
+function setRegistration(processObj, registration) {
+  registrations.set(processObj, registration);
+}
+
+function deleteRegistration(processObj) {
+  return registrations.delete(processObj);
+}
+
+export default { get: getRegistration, set: setRegistration, delete: deleteRegistration };

@@ -1,5 +1,6 @@
 import { jest } from "@jest/globals";
 import markDetachedAfterRemoval from "../../../src/errors/cleanup/detached-state.mjs";
+import reconcileListenerRemoval from "../../../src/errors/cleanup/reconcile-listener-removal.mjs";
 
 test("marks a handler detached when the source no longer lists it", () => {
   const handler = jest.fn();
@@ -54,4 +55,22 @@ test("allows detached state reconciliation without a callback", () => {
       handler: jest.fn(),
     }),
   ).not.toThrow();
+});
+
+test("preserves removal failures after the source detaches the handler", () => {
+  const handler = jest.fn();
+  const markDetached = jest.fn();
+  const error = Error("off failed after removal");
+  const processObj = { listeners: jest.fn(() => []) };
+
+  expect(() =>
+    reconcileListenerRemoval({
+      processObj,
+      event: "warning",
+      handler,
+      markDetached,
+      removal: { failed: true, error },
+    }),
+  ).toThrow(error);
+  expect(markDetached).toHaveBeenCalledTimes(1);
 });

@@ -1,5 +1,6 @@
 import redactValue from "../../structured/redact/value.mjs";
 import validEntries from "../valid-entries.mjs";
+import redactedEntriesToObject from "./object-from-entries.mjs";
 
 function redactEntries(entries, type, options) {
   const redactedEntries = [];
@@ -19,15 +20,7 @@ function redactEntries(entries, type, options) {
   }
 
   if (type !== "entries") return redactedEntries;
-  const byName = new Map();
-  const redactedNames = new Set();
-  for (const [key, value] of redactedEntries) {
-    const name = key.toLowerCase();
-    byName.set(name, value);
-    if (value === "[REDACTED]") redactedNames.add(name);
-  }
-  for (const name of redactedNames) byName.set(name, "[REDACTED]");
-  return Object.fromEntries(byName);
+  return redactedEntriesToObject(redactedEntries);
 }
 
 export default redactEntries;

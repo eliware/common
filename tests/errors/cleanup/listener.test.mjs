@@ -76,25 +76,6 @@ test("allows an already absent listener when configured", () => {
   expect(processObj.off).toHaveBeenCalledWith("warning", handler);
 });
 
-test("preserves removal failures after the source detaches the handler", () => {
-  const handler = jest.fn();
-  let attached = true;
-  const removalError = Error("off failed after removal");
-  const processObj = {
-    listeners: jest.fn(() => (attached ? [handler] : [])),
-    off: jest.fn(() => {
-      attached = false;
-      throw removalError;
-    }),
-  };
-  const markDetached = jest.fn();
-
-  expect(() =>
-    removeProcessListener({ processObj, remove: "off", event: "warning", handler, markDetached }),
-  ).toThrow(removalError);
-  expect(markDetached).toHaveBeenCalledTimes(1);
-});
-
 test("rejects invalid listener inspection after removal", () => {
   const handler = jest.fn();
   const processObj = {
