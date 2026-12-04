@@ -22,3 +22,10 @@ test("supports signals without a listener removal method", () => {
   const cleanup = createAbortCleanup({ signal: {} });
   expect(() => cleanup.remove(jest.fn())).not.toThrow();
 });
+
+test("reports rejected abort listener removal", () => {
+  const signal = { removeEventListener: jest.fn(() => false) };
+  const cleanup = createAbortCleanup({ signal });
+
+  expect(() => cleanup.remove(jest.fn())).toThrow("signal rejected abort listener removal");
+});

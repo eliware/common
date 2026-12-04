@@ -57,6 +57,25 @@ test("reports removal only after abort and process cleanup succeed", () => {
   expect(removeHandlers).toHaveBeenCalledTimes(2);
 });
 
+test("keeps removal retryable when the signal rejects listener removal", () => {
+  const signal = {
+    aborted: false,
+    addEventListener: jest.fn(),
+    removeEventListener: jest.fn().mockImplementationOnce(() => false),
+  };
+  const removeHandlers = jest.fn();
+  const registration = createAbortRegistration({ signal, removeHandlers });
+  registration.attach();
+
+  expect(() => registration.removeHandlers()).toThrow("signal rejected abort listener removal");
+  expect(registration.getRemoved()).toBe(false);
+
+  registration.removeHandlers();
+
+  expect(registration.getRemoved()).toBe(true);
+  expect(removeHandlers).toHaveBeenCalledTimes(2);
+});
+
 test("reports process cleanup errors after abort listener cleanup", () => {
   const signal = {
     aborted: false,

@@ -4,7 +4,8 @@ function installBeforeExitListener({ processObj, onBeforeExit, isActive, onListe
     return onBeforeExit(code);
   };
   onListenerCreated(listener);
-  processObj.on("beforeExit", listener);
+  if (processObj.on("beforeExit", listener) === false)
+    throw new Error("processObj rejected listener for beforeExit");
   return listener;
 }
 

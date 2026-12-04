@@ -11,6 +11,46 @@ test("installs signal and beforeExit handlers", () => {
   expect(processObj.on).toHaveBeenCalledTimes(2);
 });
 
+test("rolls back when a signal listener is rejected", () => {
+  const processObj = {
+    on: jest.fn(() => false),
+    off: jest.fn(),
+    listeners: jest.fn(() => []),
+  };
+
+  expect(() =>
+    installHandlers({
+      processObj,
+      signals: ["SIGTERM"],
+      shutdown: jest.fn(),
+      onBeforeExit: jest.fn(),
+    }),
+  ).toThrow("processObj rejected listener for SIGTERM");
+  expect(processObj.off).toHaveBeenCalledWith("SIGTERM", expect.any(Function));
+});
+
+test("rolls back when a beforeExit listener is rejected", () => {
+  const processObj = {
+    on: jest
+      .fn()
+      .mockImplementationOnce(() => {})
+      .mockImplementationOnce(() => false),
+    off: jest.fn(),
+    listeners: jest.fn(() => []),
+  };
+
+  expect(() =>
+    installHandlers({
+      processObj,
+      signals: ["SIGTERM"],
+      shutdown: jest.fn(),
+      onBeforeExit: jest.fn(),
+    }),
+  ).toThrow("processObj rejected listener for beforeExit");
+  expect(processObj.off).toHaveBeenCalledWith("SIGTERM", expect.any(Function));
+  expect(processObj.off).toHaveBeenCalledWith("beforeExit", expect.any(Function));
+});
+
 test("does not run stale handlers after cleanup without off", () => {
   const installed = new Map();
   const processObj = {

@@ -12,7 +12,8 @@ const installHandlers = ({ processObj, signals, shutdown, onBeforeExit }) => {
         return shutdown(name);
       };
       listeners.set(name, listener);
-      processObj.on(name, listener);
+      if (processObj.on(name, listener) === false)
+        throw new Error(`processObj rejected listener for ${name}`);
     }
     beforeExitListener = installBeforeExitListener({
       processObj,
