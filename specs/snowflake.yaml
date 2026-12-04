@@ -1,7 +1,7 @@
 version: "15.0"
 description: Defines Snowflake ID generation behavior in the common package.
 directives:
-  - id: E-199.6
+  - id: E-101.6
     dos:
       - Create time-ordered Snowflake IDs.
       - Return each ID as a decimal string.

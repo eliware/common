@@ -1,7 +1,7 @@
 version: "17.0"
 description: Defines requirements for the consolidated Eliware common package.
 directives:
-  - id: E-199.0
+  - id: E-101.0
     dos:
       - Maintain one package for filesystem and six shared library APIs.
       - Keep each library implementation under its matching src/ subfolder.

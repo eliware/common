@@ -1,7 +1,7 @@
 version: "15.0"
 description: Defines logging behavior in the common package.
 directives:
-  - id: E-199.2
+  - id: E-101.2
     dos:
       - Provide default and named log exports, createLogger(), and safeSerialize().
       - Let callers set levels, Winston transports, output formats, timestamps, and child context.

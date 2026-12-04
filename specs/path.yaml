@@ -1,7 +1,7 @@
 version: "15.0"
 description: Defines path utility behavior in the common package.
 directives:
-  - id: E-199.3
+  - id: E-101.3
     dos:
       - Accept ImportMeta values or directory strings as helper inputs.
       - Derive filesystem paths from module URLs with native Node.js path behavior.

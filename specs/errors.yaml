@@ -1,7 +1,7 @@
 version: "15.0"
 description: Defines process error handler behavior in the common package.
 directives:
-  - id: E-199.4
+  - id: E-101.4
     dos:
       - Listen for uncaught process errors, unhandled promise rejections, and warnings.
       - Preserve existing listeners on the process-like object.

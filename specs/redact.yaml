@@ -1,7 +1,7 @@
 version: "15.0"
 description: Defines redaction and safe serialization behavior in the common package.
 directives:
-  - id: E-199.1
+  - id: E-101.1
     dos:
       - Redact structured values, HTTP headers, and supported text patterns by policy.
       - Expose only the redaction APIs listed by the package entry point and declarations.

@@ -1,7 +1,7 @@
 version: "15.0"
 description: Defines process signal handling behavior in the common package.
 directives:
-  - id: E-199.5
+  - id: E-101.5
     dos:
       - Provide a native ESM API for process signal handling and graceful shutdown.
       - Accept an event source with on, off, and listeners methods, a logger, and shutdown options.
