@@ -1,5 +1,6 @@
 import rollbackHandlers from "./handlers/rollback.mjs";
 import attachFailure from "../../errors/failure.mjs";
+import installBeforeExitListener from "./handlers/before-exit.mjs";
 
 const installHandlers = ({ processObj, signals, shutdown, onBeforeExit }) => {
   let active = true;
@@ -14,11 +15,14 @@ const installHandlers = ({ processObj, signals, shutdown, onBeforeExit }) => {
       listeners.set(name, listener);
       processObj.on(name, listener);
     }
-    beforeExitListener = (code) => {
-      if (!active) return;
-      return onBeforeExit(code);
-    };
-    processObj.on("beforeExit", beforeExitListener);
+    beforeExitListener = installBeforeExitListener({
+      processObj,
+      onBeforeExit,
+      isActive: () => active,
+      onListenerCreated: (listener) => {
+        beforeExitListener = listener;
+      },
+    });
   } catch (error) {
     active = false;
     const recovery = rollbackHandlers(processObj, listeners, beforeExitListener);
