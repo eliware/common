@@ -48,12 +48,4 @@ The package includes `src/`, `docs/`, `examples/`, and `specs/`.
 It also includes the package readme, license, and release notes.
 The package excludes its tests, workflow files, and lockfile.
 
-## Version and publication
-
-Use a numeric `MAJOR.MINOR.PATCH` package version.
-The npm workflow validates the package before publication.
-It publishes only when a version tag matches the package version.
-The workflow publishes with npm provenance.
-Follow the current Operations release procedures before publication.
-
 Read the [release notes](../RELEASE_NOTES.md) for version changes.

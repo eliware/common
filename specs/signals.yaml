@@ -14,4 +14,3 @@ directives:
       - Keep the public API, declarations, and documentation in agreement.
     donts:
       - Do not run asynchronous shutdown functions from Node.js exit events.
-      - Do not use validation as approval to publish or deploy.

@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Remove generic Operations release guidance and approval rules.
 - Upgrade `@eliware/test` to 17.0.0, refresh compatible dependencies, and align metadata with Convention 17.
 
 ## 16.0.0 — 2026-11-30

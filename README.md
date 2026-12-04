@@ -65,7 +65,7 @@ Read the [API reference](docs/api.md) for exports and the [usage guide](docs/usa
 
 ## Packaging
 
-Read the [package guide](docs/package.md) for public entry points, included files, migration notes, and publication details.
+Read the [package guide](docs/package.md) for public entry points, included files, and migration notes.
 
 ## Examples
 

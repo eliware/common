@@ -17,4 +17,3 @@ directives:
       - Do not depend on the former Eliware runtime packages for merged behavior.
       - Do not add global configuration or import-time work.
       - Do not combine unrelated responsibilities in one source module.
-      - Do not publish or deploy without the required approval.

@@ -45,4 +45,3 @@ Prevent repeated full-suite runs during development.
 Run the full `npm test` suite for final validation before a commit.
 
 Run `npm run pack` to check package contents.
-Follow Operations release procedures before publication.
