@@ -4,9 +4,16 @@
 
 ### Changed
 
-- Remove generic Operations release guidance and approval rules.
-- Upgrade `@eliware/test` to 17.0.0, refresh compatible dependencies, and align metadata with Convention 17.
+- Upgrade `@eliware/test` to 17.0.0 and align package metadata with Convention 17.
 - Clarify how structured redaction handles function-valued array properties.
+
+### Fixed
+
+- Keep process error cleanup retryable when listener inspection fails after removal.
+- Reject signal listener registrations that return `false` and remove attempted handlers.
+- Keep abort cleanup retryable when listener removal fails or setup throws.
+- Redact incomplete JWT prefixes that cross the output limit when literal redaction expands output.
+- Keep redaction and truncation markers readable when output limits are short.
 
 ## 16.0.0 — 2026-11-30
 
