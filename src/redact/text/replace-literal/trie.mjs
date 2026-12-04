@@ -1,5 +1,5 @@
 function createSecretTrie(secrets) {
-  const root = { children: new Map(), failure: null, matchLength: 0, terminalLength: 0 };
+  const root = { children: new Map(), failure: null, matchLengths: [], terminalLength: 0 };
   for (const secret of secrets) {
     let node = root;
     for (let index = 0; index < secret.length; index++) {
@@ -8,7 +8,7 @@ function createSecretTrie(secrets) {
         node.children.set(character, {
           children: new Map(),
           failure: null,
-          matchLength: 0,
+          matchLengths: [],
           terminalLength: 0,
         });
       node = node.children.get(character);
@@ -22,7 +22,10 @@ function createSecretTrie(secrets) {
 
   for (let index = 0; index < queue.length; index++) {
     const node = queue[index];
-    node.matchLength = Math.max(node.terminalLength, node.failure.matchLength);
+    node.matchLengths = [
+      ...(node.terminalLength === 0 ? [] : [node.terminalLength]),
+      ...node.failure.matchLengths,
+    ];
     for (const [character, child] of node.children) {
       let fallback = node.failure;
       while (fallback !== root && !fallback.children.has(character)) fallback = fallback.failure;

@@ -11,11 +11,13 @@ function matchSecretRanges(text, secrets) {
     const character = text[index];
     while (node !== trie && !node.children.has(character)) node = node.failure;
     node = node.children.get(character) ?? trie;
-    if (node.matchLength === 0) continue;
+    if (node.matchLengths.length === 0) continue;
 
     const end = index + 1;
-    const start = end - node.matchLength;
-    matchEnds[start] = Math.max(matchEnds[start], end);
+    for (const matchLength of node.matchLengths) {
+      const start = end - matchLength;
+      matchEnds[start] = Math.max(matchEnds[start], end);
+    }
   }
 
   const ranges = [];

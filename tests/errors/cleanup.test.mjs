@@ -56,6 +56,31 @@ test("keeps cleanup retryable when a process removal returns false", () => {
   expect(processObj.off).toHaveBeenCalledTimes(2);
 });
 
+test("retries cleanup when listener inspection fails after removal", () => {
+  const processObj = createProcessEventSource();
+  const inspectListeners = processObj.listeners;
+  processObj.listeners = jest
+    .fn()
+    .mockImplementationOnce(inspectListeners)
+    .mockImplementationOnce(() => {
+      throw Error("inspection failed");
+    })
+    .mockImplementation(inspectListeners);
+  const registration = registerHandlers({
+    processObj,
+    log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },
+    events: ["warning"],
+  });
+
+  expect(() => registration.removeHandlers()).toThrow("inspection failed");
+  expect(registration.removed).toBe(false);
+
+  registration.removeHandlers();
+
+  expect(registration.removed).toBe(true);
+  expect(processObj.off).toHaveBeenCalledTimes(1);
+});
+
 test("reports abort-listener removal failures after handler cleanup", () => {
   const signal = {
     aborted: false,

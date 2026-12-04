@@ -1,6 +1,15 @@
 import removeProcessListener from "../../process-events/removal.mjs";
 
-function removeAttachedHandlers({ processObj, remove, events, handlers, shouldSkip, markRemoved }) {
+function removeAttachedHandlers({
+  processObj,
+  remove,
+  events,
+  handlers,
+  shouldSkip,
+  markRemoved,
+  acceptMissing = () => false,
+  markAttempted = () => {},
+}) {
   let removalError;
   let hasRemovalError = false;
   for (const event of events) {
@@ -15,6 +24,8 @@ function removeAttachedHandlers({ processObj, remove, events, handlers, shouldSk
         event,
         handler: handlers[event],
         markDetached: () => markRemoved(event),
+        acceptMissing: acceptMissing(event),
+        markAttempted: () => markAttempted(event),
       });
       markRemoved(event);
     } catch (error) {
