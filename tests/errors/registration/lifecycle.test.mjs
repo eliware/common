@@ -54,6 +54,34 @@ test("removes a synchronously fired abort listener after attachment completes", 
   expect(listeners.size).toBe(0);
 });
 
+test("retains recovery when abort setup throws and listener removal fails", () => {
+  const processObj = createProcessEventSource();
+  const signal = {
+    aborted: false,
+    addEventListener: jest.fn((_event, listener) => {
+      try {
+        listener();
+      } catch {}
+      throw Error("signal setup failed");
+    }),
+    removeEventListener: jest.fn(() => {
+      throw Error("signal cleanup failed");
+    }),
+  };
+  let error;
+
+  try {
+    registerHandlers({ processObj, log: log(), events: ["warning"], signal });
+  } catch (caught) {
+    error = caught;
+  }
+
+  expect(error).toHaveProperty("message", "signal setup failed");
+  expect(error).toHaveProperty("abortCleanupError.message", "signal cleanup failed");
+  expect(error).toHaveProperty("registration.removeHandlers");
+  expect(error.registration.removed).toBe(false);
+});
+
 test("retains setup cleanup failures as secondary diagnostics", () => {
   const signal = {
     aborted: false,

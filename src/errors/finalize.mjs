@@ -21,6 +21,8 @@ function finalizeRegistration({
     log.debug("Handler setup is complete");
   } catch (error) {
     let cleanupFailed = false;
+    if (error?.abortCleanupError)
+      registrationStateUpdates.setRegistrationRemoved(registration, false);
     try {
       registration.removeHandlers();
     } catch (cleanupError) {
@@ -30,6 +32,7 @@ function finalizeRegistration({
     if (cleanupFailed) {
       registrationStateUpdates.setRegistrationReady(registration, true);
       registrations.set(processObj, registration);
+      attachFailure(error, "registration", registration);
     } else registrations.delete(processObj);
     throw error;
   }

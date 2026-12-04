@@ -16,10 +16,10 @@ test("leaves JWTs outside the output boundary unchanged", () => {
   });
 });
 
-test("does not treat a one-segment JWT prefix as a boundary token", () => {
+test("redacts a JWT header that crosses the scan boundary", () => {
   expect(redactJwtAtBoundary("prefix eyJabcde", 13, true)).toEqual({
-    output: "prefix eyJabcde",
-    redacted: false,
+    output: `prefix ${boundedJwtMarker}`,
+    redacted: true,
   });
 });
 

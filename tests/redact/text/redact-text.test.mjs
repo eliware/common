@@ -130,6 +130,15 @@ test("does not treat a JWT beyond the text limit as a boundary crossing", () => 
   expect(output).toContain("[TRUNCATED]");
 });
 
+test("redacts an incomplete JWT prefix that crosses the scan boundary", () => {
+  const output = redactText(`${"x".repeat(10)} eyJ${"a".repeat(40)}`, {
+    maxOutputLength: 30,
+  });
+
+  expect(output).toContain("[REDACTED][TRUNCATED]");
+  expect(output).not.toContain("eyJ");
+});
+
 test("redacts configured secrets that cross the input limit", () => {
   const secret = "SECRET_VALUE_12345";
   const output = redactText(`${"x".repeat(35)}${secret}`, {

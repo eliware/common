@@ -12,6 +12,7 @@ directives:
       - Limit text redaction to 100 configured secrets and 10000 total secret characters.
       - Use separate markers for redacted values and truncated output.
       - Serialize errors, functions, symbols, BigInts, buffers, cycles, and failed properties.
+      - Omit non-sensitive function-valued array properties.
       - Keep serialization limits separate from secrecy rules.
       - Document supported patterns and the limits of best-effort redaction.
     donts:
