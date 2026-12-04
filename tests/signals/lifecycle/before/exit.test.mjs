@@ -1,6 +1,6 @@
 import { expect, jest, test } from "@jest/globals";
 import __moduleMethods from "../../../../src/signals/lifecycle/before/exit.mjs";
-const { createBeforeExit, withEventLoopKeepAlive } = __moduleMethods;
+const { createBeforeExit } = __moduleMethods;
 import createShutdown from "../../../../src/signals/lifecycle/shutdown.mjs";
 
 const makeLog = (error = jest.fn(), overrides = {}) => ({
@@ -8,40 +8,6 @@ const makeLog = (error = jest.fn(), overrides = {}) => ({
   warn: jest.fn(),
   error,
   ...overrides,
-});
-
-test("keeps the event loop active until the operation completes", async () => {
-  let finishOperation;
-  const setTimer = jest.spyOn(globalThis, "setInterval").mockReturnValue(1);
-  const clearTimer = jest.spyOn(globalThis, "clearInterval").mockImplementation(() => undefined);
-  try {
-    const operation = withEventLoopKeepAlive(
-      () => new Promise((resolve) => (finishOperation = resolve)),
-    );
-    expect(setTimer).toHaveBeenCalledWith(expect.any(Function), 2 ** 31 - 1);
-    setTimer.mock.calls[0][0]();
-    expect(clearTimer).not.toHaveBeenCalled();
-    finishOperation();
-    await operation;
-    expect(clearTimer).toHaveBeenCalledWith(1);
-  } finally {
-    setTimer.mockRestore();
-    clearTimer.mockRestore();
-  }
-});
-
-test("clears the keep-alive timer when the operation fails", async () => {
-  const setTimer = jest.spyOn(globalThis, "setInterval").mockReturnValue(1);
-  const clearTimer = jest.spyOn(globalThis, "clearInterval").mockImplementation(() => undefined);
-  try {
-    await expect(withEventLoopKeepAlive(() => Promise.reject(new Error("failed")))).rejects.toThrow(
-      "failed",
-    );
-    expect(clearTimer).toHaveBeenCalledWith(1);
-  } finally {
-    setTimer.mockRestore();
-    clearTimer.mockRestore();
-  }
 });
 
 test("skips beforeExit when shutdown is inactive", () => {

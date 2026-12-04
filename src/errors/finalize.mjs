@@ -1,6 +1,6 @@
 import attachFailure from "./failure.mjs";
 import attachAbortListener from "./cleanup/abort/attach.mjs";
-import createRegistrationState from "./registration/state.mjs";
+import registrationStateUpdates from "./registration/state-updates.mjs";
 
 function finalizeRegistration({
   signal,
@@ -28,7 +28,7 @@ function finalizeRegistration({
       attachFailure(error, "cleanupError", cleanupError);
     }
     if (cleanupFailed) {
-      createRegistrationState.setRegistrationReady(registration, true);
+      registrationStateUpdates.setRegistrationReady(registration, true);
       registrations.set(processObj, registration);
     } else registrations.delete(processObj);
     throw error;

@@ -1,11 +1,4 @@
-const withEventLoopKeepAlive = async (operation) => {
-  const timer = setInterval(() => {}, 2 ** 31 - 1);
-  try {
-    return await operation();
-  } finally {
-    clearInterval(timer);
-  }
-};
+import withEventLoopKeepAlive from "./keep-alive.mjs";
 
 const createBeforeExit = ({
   isActive,
@@ -30,4 +23,4 @@ const createBeforeExit = ({
   };
 };
 
-export default { withEventLoopKeepAlive, createBeforeExit };
+export default { createBeforeExit };

@@ -1,11 +1,9 @@
 import applyConfiguredTextRedactions from "./configured/text-redactions.mjs";
-import builtInRules from "../rules/built-in.mjs";
-import redactKeyMaterial from "../rules/redact/key/material.mjs";
+import applyBuiltInTextRedactions from "../rules/apply.mjs";
 
 function createTextRedactor(options) {
   return (input, secrets, processingLimit) => {
-    let output = redactKeyMaterial(input);
-    for (const rule of builtInRules) output = rule(output);
+    const output = applyBuiltInTextRedactions(input);
     return applyConfiguredTextRedactions(output, {
       ...options,
       secrets,
