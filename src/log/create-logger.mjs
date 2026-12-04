@@ -1,6 +1,5 @@
 import patchLoggerLevels from "./logger-levels.mjs";
-import normalizeLoggerOptions from "./configuration/normalize-options.mjs";
-import validateLoggerOptions from "./configuration/validate-options.mjs";
+import prepareLoggerOptions from "./configuration/prepare-options.mjs";
 import buildLogger from "./configuration/build-logger.mjs";
 
 const createLogger = ({
@@ -11,8 +10,7 @@ const createLogger = ({
   keys,
   redact,
 } = {}) => {
-  const options = normalizeLoggerOptions({ level, transports, format, timestamp, keys, redact });
-  validateLoggerOptions(options);
+  const options = prepareLoggerOptions({ level, transports, format, timestamp, keys, redact });
   return patchLoggerLevels(buildLogger(options));
 };
 
