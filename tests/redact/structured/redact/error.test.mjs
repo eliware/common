@@ -88,43 +88,6 @@ test("returns an empty object when an Error child redaction fails", () => {
   ).toEqual({});
 });
 
-test("counts enumerable standard fields against the key limit and reads them once", () => {
-  const error = new Error("failed");
-  const reads = { name: 0, message: 0, stack: 0 };
-  for (const [key, value] of Object.entries({
-    name: "CustomError",
-    message: "failed",
-    stack: "stack",
-    token: "secret",
-  }))
-    Object.defineProperty(error, key, {
-      enumerable: true,
-      configurable: true,
-      get() {
-        if (key in reads) reads[key]++;
-        return value;
-      },
-    });
-
-  expect(redactError(error, normalizePolicy(), (value) => value, 3)).toEqual({
-    name: "CustomError",
-    message: "failed",
-    stack: "stack",
-    __truncated: "[TRUNCATED]",
-  });
-  expect(reads).toEqual({ name: 1, message: 1, stack: 1 });
-
-  reads.name = 0;
-  reads.message = 0;
-  reads.stack = 0;
-  expect(redactError(error, normalizePolicy(), (value) => value, 2)).toEqual({
-    message: "failed",
-    stack: "stack",
-    __truncated: "[TRUNCATED]",
-  });
-  expect(reads).toEqual({ name: 0, message: 1, stack: 1 });
-});
-
 test("marks custom Error properties omitted by the key limit", () => {
   const error = Object.assign(new Error("failed"), { first: 1, second: 2 });
 

@@ -7,6 +7,7 @@ import installHandlers from "./lifecycle/handlers.mjs";
 import createCleanup from "./lifecycle/cleanup.mjs";
 import createAbortRegistration from "./lifecycle/abort/registration.mjs";
 import rollbackRegistration from "./registration/rollback.mjs";
+import createRecoveryRegistration from "./registration/recovery.mjs";
 import attachFailure from "../errors/failure.mjs";
 
 const registerSignals = (options = {}) => {
@@ -54,14 +55,14 @@ const registerSignals = (options = {}) => {
     });
   } catch (error) {
     if (error?.registration) {
-      setRegistration(processObj, {
-        recovery: {
-          removeHandlers: () => {
-            error.registration.removeHandlers();
-            deleteRegistration(processObj);
-          },
-        },
-      });
+      setRegistration(
+        processObj,
+        createRecoveryRegistration({
+          processObj,
+          removeHandlers: error.registration.removeHandlers,
+          deleteRegistration,
+        }),
+      );
     }
     throw error;
   }
@@ -104,14 +105,13 @@ const registerSignals = (options = {}) => {
       rollbackRegistration(abortRegistration);
     } catch (cleanupError) {
       attachFailure(error, "cleanupError", cleanupError);
-      const recovery = {
-        removeHandlers: () => {
-          abortRegistration.removeHandlers();
-          deleteRegistration(processObj);
-        },
-      };
-      attachFailure(error, "registration", recovery);
-      setRegistration(processObj, { recovery });
+      const registrationWithRecovery = createRecoveryRegistration({
+        processObj,
+        removeHandlers: abortRegistration.removeHandlers,
+        deleteRegistration,
+      });
+      attachFailure(error, "registration", registrationWithRecovery.recovery);
+      setRegistration(processObj, registrationWithRecovery);
     }
     throw error;
   }

@@ -2,11 +2,8 @@ import logger from "../log/index.mjs";
 import { defaultEvents } from "./constants.mjs";
 import validateRegistrationOptions from "./registration/validate-options.mjs";
 import createCleanup from "./cleanup.mjs";
-import createEventHandlers from "./event-handlers.mjs";
+import createRegistrationHandlers from "./registration/create-handlers.mjs";
 import registrations from "./registration/lifecycle.mjs";
-import createRegistrationState from "./registration/state.mjs";
-import createEventState from "./registration/events.mjs";
-import createRegistrationSetupState from "./registration/setup-state.mjs";
 import installHandlers from "./setup.mjs";
 import finalizeRegistration from "./finalize.mjs";
 
@@ -22,19 +19,13 @@ function registerHandlers({
   if (existing) return existing;
   const add = once && typeof processObj.once === "function" ? "once" : "on";
   const oneShot = once;
-  const registration = createRegistrationState();
-  const eventState = createEventState();
-  const setupState = createRegistrationSetupState();
-  const { fired, detachedEvents, addedEvents } = eventState;
-  const handlers = createEventHandlers({
+  const { registration, eventState, setupState, handlers } = createRegistrationHandlers({
     selected,
     log,
     oneShot,
     add,
-    registration,
-    eventState,
-    setupState,
   });
+  const { fired, detachedEvents, addedEvents } = eventState;
   registrations.set(processObj, registration);
   const cleanup = createCleanup({
     processObj,

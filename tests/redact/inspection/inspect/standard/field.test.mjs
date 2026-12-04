@@ -1,4 +1,4 @@
-import inspectStandardErrorField from "../../../../src/redact/inspection/inspect/standard-field.mjs";
+import inspectStandardErrorField from "../../../../../src/redact/inspection/inspect/standard/field.mjs";
 
 test("reads a standard error field", () => {
   expect(inspectStandardErrorField(new Error("failed"), "message")).toEqual({
