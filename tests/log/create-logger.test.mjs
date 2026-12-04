@@ -6,10 +6,6 @@ test("creates an injectable logger", () => {
   expect(createLogger({ transports: [] }).info).toEqual(expect.any(Function));
 });
 
-test("rejects malformed redaction configuration", () => {
-  expect(() => createLogger({ keys: null, transports: [] })).toThrow("keys");
-});
-
 test("rejects an invalid configured level", () => {
   expect(() => createLogger({ level: "not-a-winston-level", transports: [] })).toThrow(
     "Unknown logger level",

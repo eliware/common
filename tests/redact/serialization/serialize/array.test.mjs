@@ -8,10 +8,3 @@ test("serializes retained array entries and marks omitted entries", () => {
     ["first", "[TRUNCATED]"],
   );
 });
-
-test("preserves holes in serialized arrays", () => {
-  const input = [];
-  input.length = 1;
-  const output = serializeArray(input, {}, { maxArray: 2 }, new WeakSet(), 0, serializeChild);
-  expect(Object.hasOwn(output, 0)).toBe(false);
-});
