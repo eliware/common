@@ -1,6 +1,6 @@
 {
   "name": "@eliware/common",
-  "version": "16.0.0",
+  "version": "17.0.0",
   "type": "module",
   "description": "Shared native ESM utilities for filesystem access, redaction, logging, paths, process errors, signals, and Snowflake IDs.",
   "keywords": [
@@ -49,7 +49,7 @@
     "winston": "^3.19.0"
   },
   "devDependencies": {
-    "@eliware/test": "^16.0.0",
+    "@eliware/test": "^17.0.0",
     "typescript": "^7.0.2"
   },
   "jest": {
