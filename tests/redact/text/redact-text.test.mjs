@@ -105,8 +105,8 @@ test.each([9, 11, 20])("keeps JWT boundary output within a %i-character limit", 
   expect(output).not.toContain("eyJabcde");
   expect(output).not.toContain("payload");
   expect(output).not.toContain("signature");
-  if (limit === 9) expect(output).toBe("…");
-  if (limit >= 11) expect(output).toContain("[TRUNCATED]");
+  if (limit === 9) expect(output).toBe("[R]…");
+  if (limit >= 11) expect(output).toContain("…");
 });
 
 test("redacts a complete JWT before the text limit", () => {

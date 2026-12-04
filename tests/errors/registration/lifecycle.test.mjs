@@ -38,6 +38,25 @@ test("removes listeners when abort fires as the signal listener is added", () =>
   expect(processObj.off).toHaveBeenCalledWith("warning", expect.any(Function));
 });
 
+test("removes every process listener when abort fires during signal attachment", () => {
+  const processObj = createProcessEventSource();
+  const signal = {
+    aborted: false,
+    addEventListener: jest.fn((_event, listener) => listener()),
+    removeEventListener: jest.fn(),
+  };
+  const registration = registerHandlers({
+    processObj,
+    log: log(),
+    events: ["warning", "uncaughtException"],
+    signal,
+  });
+
+  expect(registration.removed).toBe(true);
+  expect(processObj.off).toHaveBeenCalledWith("warning", expect.any(Function));
+  expect(processObj.off).toHaveBeenCalledWith("uncaughtException", expect.any(Function));
+});
+
 test("removes a synchronously fired abort listener after attachment completes", () => {
   const processObj = createProcessEventSource();
   const listeners = new Set();

@@ -17,3 +17,15 @@ test("replaces a boundary token with the redacted truncation marker", () => {
     ),
   ).toBe("prefix[REDACTED][TRUNCATED]");
 });
+
+test("keeps a redaction marker within a short output limit", () => {
+  expect(
+    finishBoundaryRedaction(
+      "prefix\u0000marker\u0000",
+      { redacted: true, marker: "\u0000marker\u0000" },
+      true,
+      20,
+      { maxOutputLength: 20 },
+    ),
+  ).toBe("prefix[REDACTED]…");
+});

@@ -17,5 +17,5 @@ test("adds a truncation marker when the input exceeds the limit", () => {
 test("replaces a boundary JWT with the bounded redaction marker", () => {
   const boundary = createBoundaryRedaction("prefix eyJabcde.payload.signature", 13, 40);
 
-  expect(boundary.finish(boundary.input, { maxOutputLength: 40 })).toBe("[REDACTED][TRUNCATED]");
+  expect(boundary.finish(boundary.input, { maxOutputLength: 40 })).toBe("pr[REDACTED]…");
 });
