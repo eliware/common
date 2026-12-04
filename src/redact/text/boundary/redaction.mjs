@@ -1,4 +1,5 @@
 import detectBoundaryJwt from "./detect-jwt.mjs";
+import redactJwtAtBoundary, { boundedJwtMarker } from "./jwt.mjs";
 import finishBoundaryRedaction from "./finish.mjs";
 
 function createBoundaryRedaction(input, maxLength, processingLimit) {
@@ -6,14 +7,26 @@ function createBoundaryRedaction(input, maxLength, processingLimit) {
 
   return {
     input: boundaryResult.output,
-    finish: (output, options) =>
-      finishBoundaryRedaction(
+    finish: (output, options) => {
+      if (!boundaryResult.redacted && output.endsWith("[TRUNCATED]")) {
+        const processedBoundary = redactJwtAtBoundary(output, maxLength, true, true);
+        if (processedBoundary.redacted)
+          return finishBoundaryRedaction(
+            processedBoundary.output,
+            { ...processedBoundary, marker: boundedJwtMarker },
+            true,
+            maxLength,
+            options,
+          );
+      }
+      return finishBoundaryRedaction(
         output,
         boundaryResult,
         boundaryResult.inputTruncated,
         maxLength,
         options,
-      ),
+      );
+    },
   };
 }
 

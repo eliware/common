@@ -150,6 +150,17 @@ test("redacts configured secrets that cross the input limit", () => {
   expect(output).toHaveLength(50);
 });
 
+test("redacts a JWT prefix that secret replacement pushes across the output limit", () => {
+  const output = redactText("eyJabcde.payload x", {
+    maxOutputLength: 18,
+    secrets: ["x"],
+  });
+
+  expect(output).not.toContain("eyJ");
+  expect(output).not.toContain("payload");
+  expect(output).toContain("[REDACTED]");
+});
+
 test("does not expose a configured secret that crosses a short input limit", () => {
   const output = redactText("1234567SECRET", {
     maxOutputLength: 8,
