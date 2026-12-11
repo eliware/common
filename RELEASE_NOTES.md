@@ -5,6 +5,7 @@
 ### Changed
 
 - Upgrade `@eliware/test` to 18.0.0, refresh dependencies, and align metadata with Convention 18.
+- Document text redaction markers for short output limits.
 
 ## 17.0.0 — 2026-12-04
 

@@ -90,9 +90,19 @@ const clean = replaceLiteralSecret("token=example-secret", "example-secret");
 Literal matching is exact and case-sensitive.
 Pass no more than 100 literal secrets with 10,000 characters total.
 The function throws a `RangeError` when the secret limits are exceeded.
+
 The default output limit is 10,000 characters.
 Set `maxOutputLength` to change it.
-The function limits input before applying rules and marks shortened output with `[TRUNCATED]`.
+The function returns no more than this limit.
+
+It scans the longest configured secret after the output limit to catch a literal that crosses the limit.
+It uses `[TRUNCATED]` when that marker fits.
+Limits from 1 to 10 use `…`.
+A zero limit returns an empty string.
+
+When a JWT-like value crosses the output limit, the function uses `[REDACTED][TRUNCATED]` for limits of 21 characters or more.
+It uses `[REDACTED]…` for limits from 11 to 20 and `[R]…` for limits from 4 to 10.
+It uses `…` for limits from 1 to 3 and returns an empty string for a zero limit.
 
 ## Serialize values safely
 
