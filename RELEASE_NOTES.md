@@ -1,5 +1,11 @@
 # Release Notes
 
+## 18.0.0 — 2026-12-11
+
+### Changed
+
+- Upgrade `@eliware/test` to 18.0.0, refresh dependencies, and align metadata with Convention 18.
+
 ## 17.0.0 — 2026-12-04
 
 ### Changed
