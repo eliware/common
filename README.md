@@ -2,7 +2,7 @@
 
 ## @eliware/common [![npm](https://img.shields.io/npm/v/@eliware/common)](https://www.npmjs.com/package/@eliware/common) [![License](https://img.shields.io/github/license/eliware/common)](https://github.com/eliware/common/blob/main/LICENSE) [![CI](https://github.com/eliware/common/actions/workflows/ci.yaml/badge.svg)](https://github.com/eliware/common/actions/workflows/ci.yaml)
 
-Shared native ESM utilities for filesystem access, redaction, logging, paths, process errors, signals, and Snowflake IDs.
+Node.js utility library for redaction, logging, filesystem and path helpers, process handlers, and Snowflake IDs.
 
 ## Table of Contents
 

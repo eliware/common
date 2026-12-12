@@ -1,5 +1,11 @@
 # Release Notes
 
+## 19.0.0 — 2026-12-12
+
+### Changed
+
+- Align the package description and keywords with its documented features.
+
 ## 18.0.0 — 2026-12-11
 
 ### Changed

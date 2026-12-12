@@ -1,20 +1,17 @@
 {
   "name": "@eliware/common",
-  "version": "18.0.0",
+  "version": "19.0.0",
   "type": "module",
-  "description": "Shared native ESM utilities for filesystem access, redaction, logging, paths, process errors, signals, and Snowflake IDs.",
+  "description": "Node.js utility library for redaction, logging, filesystem and path helpers, process handlers, and Snowflake IDs.",
   "keywords": [
     "nodejs",
-    "shared utilities",
-    "filesystem",
+    "utility-library",
     "redaction",
-    "logging",
-    "paths",
-    "process errors",
-    "signals",
-    "snowflake",
-    "esm",
-    "typescript"
+    "structured-logging",
+    "filesystem",
+    "path-utilities",
+    "process-handling",
+    "snowflake-ids"
   ],
   "private": false,
   "publishConfig": {
@@ -49,7 +46,7 @@
     "winston": "^3.19.0"
   },
   "devDependencies": {
-    "@eliware/test": "^18.0.0",
+    "@eliware/test": "^19.0.0",
     "typescript": "^7.0.2"
   },
   "jest": {
@@ -99,7 +96,7 @@
     "url": "https://github.com/eliware/common/issues"
   },
   "eliware": {
-    "id": "E-101",
+    "id": "E-100",
     "apply": [
       "general",
       "library",
