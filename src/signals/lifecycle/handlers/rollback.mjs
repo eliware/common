@@ -8,6 +8,7 @@ function rollbackHandlers(processObj, listeners, beforeExitListener) {
   ];
   const removeHandlers = () => {
     let removalError;
+    let hasRemovalError = false;
     for (const [event, handler] of handlers) {
       if (removed.has(handler)) continue;
       try {
@@ -21,10 +22,13 @@ function rollbackHandlers(processObj, listeners, beforeExitListener) {
         });
         removed.add(handler);
       } catch (error) {
-        removalError ??= error;
+        if (!hasRemovalError) {
+          removalError = error;
+          hasRemovalError = true;
+        }
       }
     }
-    if (removalError) throw removalError;
+    if (hasRemovalError) throw removalError;
   };
   return { removeHandlers };
 }

@@ -7,6 +7,11 @@
 - Update the development test dependency to 19.2.0.
 - Set scoped versions for `glob` and `minimatch` in the test dependency.
 
+### Fixed
+
+- Keep signal cleanup and setup rollback retryable when a listener throws a falsy value.
+- Preserve the Snowflake clock failure when the clock throws a non-Error value.
+
 ## 19.0.0 — 2026-12-12
 
 ### Changed

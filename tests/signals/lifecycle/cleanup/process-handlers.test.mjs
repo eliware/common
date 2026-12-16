@@ -27,3 +27,37 @@ test("removes signal and before-exit listeners and clears registration", () => {
   expect(processObj.off).toHaveBeenNthCalledWith(2, "beforeExit", beforeExitHandler);
   expect(deleteRegistration).toHaveBeenCalledWith(processObj);
 });
+
+test("preserves falsy removal failures and allows cleanup to retry", () => {
+  const processObj = {
+    off: jest
+      .fn()
+      .mockImplementationOnce(() => {
+        throw undefined;
+      })
+      .mockImplementationOnce(() => {
+        throw new Error("second failure");
+      }),
+    listeners: () => [],
+  };
+  const deleteRegistration = jest.fn();
+  const options = {
+    processObj,
+    listeners: new Map([["SIGTERM", jest.fn()]]),
+    onBeforeExit: jest.fn(),
+    deactivate: jest.fn(),
+    deleteRegistration,
+    removedHandlers: new Set(),
+  };
+  let caught = false;
+  try {
+    removeProcessHandlers(options);
+  } catch (error) {
+    caught = true;
+    expect(error).toBeUndefined();
+  }
+  expect(caught).toBe(true);
+  expect(deleteRegistration).not.toHaveBeenCalled();
+  removeProcessHandlers(options);
+  expect(deleteRegistration).toHaveBeenCalledWith(processObj);
+});

@@ -30,3 +30,30 @@ test("continues rollback after a listener removal fails", () => {
   );
   expect(processObj.off).toHaveBeenCalledTimes(2);
 });
+
+test("preserves the first falsy rollback failure", () => {
+  const processObj = {
+    off: jest
+      .fn()
+      .mockImplementationOnce(() => {
+        throw null;
+      })
+      .mockImplementationOnce(() => {
+        throw new Error("second failure");
+      }),
+    listeners: () => [],
+  };
+  const handlers = new Map([
+    ["SIGTERM", jest.fn()],
+    ["SIGINT", jest.fn()],
+  ]);
+  let caught = false;
+  try {
+    rollbackHandlers(processObj, handlers).removeHandlers();
+  } catch (error) {
+    caught = true;
+    expect(error).toBeNull();
+  }
+  expect(caught).toBe(true);
+  expect(processObj.off).toHaveBeenCalledTimes(2);
+});
