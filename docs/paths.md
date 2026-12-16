@@ -54,4 +54,5 @@ The default logger filters debug records at its `info` level.
 
 Pass a valid `import.meta` object or a directory string.
 Pass a file URL to `fileUrlToPath`.
-The helpers do not normalize away parent segments or access the filesystem.
+The helpers normalize parent segments using native Node.js path rules.
+They do not access the filesystem.
