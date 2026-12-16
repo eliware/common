@@ -1,5 +1,12 @@
 # Release Notes
 
+## 19.2.0 — 2026-12-16
+
+### Changed
+
+- Update the development test dependency to 19.2.0.
+- Set scoped versions for `glob` and `minimatch` in the test dependency.
+
 ## 19.0.0 — 2026-12-12
 
 ### Changed
