@@ -1,6 +1,5 @@
 import { DEFAULT_EPOCH, MAX_TIMESTAMP } from "./constants.mjs";
-import __methods from "./validation.mjs";
-const { validateIdentity } = __methods;
+import validateIdentity from "./validation/identity.mjs";
 import validateGeneratorLogger from "./logger-validation.mjs";
 
 const defaultNow = () => Date.now();

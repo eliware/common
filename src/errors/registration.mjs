@@ -16,6 +16,7 @@ function registerHandlers({
 } = {}) {
   const { selected, remove } = validateRegistrationOptions({ processObj, log, events, signal });
   const existing = registrations.get(processObj);
+  if (existing && !existing.ready) throw new Error("registration setup is incomplete");
   if (existing) return existing;
   const add = once && typeof processObj.once === "function" ? "once" : "on";
   const oneShot = once;

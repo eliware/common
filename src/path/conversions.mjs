@@ -1,6 +1,5 @@
 import { pathToFileURL } from "url";
-import __methods from "./current-path.mjs";
-const { path } = __methods;
+import path from "./operations/join.mjs";
 
 const pathUrl = (metaOrDir, ...segments) => pathToFileURL(path(metaOrDir, ...segments)).href;
 

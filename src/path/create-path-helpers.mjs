@@ -1,13 +1,14 @@
 import { log as defaultLogger } from "../log/index.mjs";
-import __methods from "./current-path.mjs";
-const { path, relativePath, resolvePath } = __methods;
+import path from "./operations/join.mjs";
+import relativePath from "./operations/relative.mjs";
+import resolvePath from "./operations/resolve.mjs";
 import pathUrl from "./conversions.mjs";
 import fileUrlToPath from "./file-url-to-path.mjs";
-import __methods1 from "./base.mjs";
-const { getCurrentDirname, getCurrentFilename } = __methods1;
-import inputClassification from "./input-classification.mjs";
+import getCurrentDirname from "./current/dirname.mjs";
+import getCurrentFilename from "./current/filename.mjs";
+import classifyDirectoryInput from "./input/directory.mjs";
+import classifyFileUrlInput from "./input/file-url.mjs";
 import createOperationLogger from "./operation/logging.mjs";
-const { classifyDirectoryInput, classifyFileUrlInput } = inputClassification;
 
 const createPathHelpers = ({ logger = defaultLogger } = {}) => {
   if (!logger || typeof logger.log !== "function") {

@@ -1,6 +1,7 @@
 import attachFailure from "./failure.mjs";
 import attachAbortListener from "./cleanup/abort/attach.mjs";
-import registrationStateUpdates from "./registration/state-updates.mjs";
+import setRegistrationReady from "./registration/update/ready.mjs";
+import setRegistrationRemoved from "./registration/update/removed.mjs";
 
 function finalizeRegistration({
   signal,
@@ -21,8 +22,7 @@ function finalizeRegistration({
     log.debug("Handler setup is complete");
   } catch (error) {
     let cleanupFailed = false;
-    if (error?.abortCleanupError)
-      registrationStateUpdates.setRegistrationRemoved(registration, false);
+    if (error?.abortCleanupError) setRegistrationRemoved(registration, false);
     try {
       registration.removeHandlers();
     } catch (cleanupError) {
@@ -30,7 +30,7 @@ function finalizeRegistration({
       attachFailure(error, "cleanupError", cleanupError);
     }
     if (cleanupFailed) {
-      registrationStateUpdates.setRegistrationReady(registration, true);
+      setRegistrationReady(registration, true);
       registrations.set(processObj, registration);
       attachFailure(error, "registration", registration);
     } else registrations.delete(processObj);

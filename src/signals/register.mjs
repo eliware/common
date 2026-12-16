@@ -1,6 +1,5 @@
 import validateRegistrationOptions from "./lifecycle/validation/registration-options.mjs";
-import __methods from "./lifecycle/registration.mjs";
-const { getRegistration, setRegistration, deleteRegistration } = __methods;
+import registrations from "./lifecycle/registration.mjs";
 import applyRegistrationPolicy from "./lifecycle/registration-policy.mjs";
 import createShutdown from "./lifecycle/shutdown.mjs";
 import installHandlers from "./lifecycle/handlers.mjs";
@@ -20,15 +19,15 @@ const registerSignals = (options = {}) => {
     exit,
     signal,
   } = validateRegistrationOptions(options);
-  let registration = getRegistration(processObj);
+  let registration = registrations.get(processObj);
   if (registration?.recovery) {
     registration.recovery.removeHandlers();
-    deleteRegistration(processObj);
-    registration = getRegistration(processObj);
+    registrations.delete(processObj);
+    registration = registrations.get(processObj);
   }
   if (registration?.getCleanupFailed?.()) {
     registration.api.removeHandlers();
-    registration = getRegistration(processObj);
+    registration = registrations.get(processObj);
   }
   if (registration) {
     return applyRegistrationPolicy({
@@ -55,12 +54,12 @@ const registerSignals = (options = {}) => {
     });
   } catch (error) {
     if (error?.registration) {
-      setRegistration(
+      registrations.set(
         processObj,
         createRecoveryRegistration({
           processObj,
           removeHandlers: error.registration.removeHandlers,
-          deleteRegistration,
+          deleteRegistration: (processObj) => registrations.delete(processObj),
         }),
       );
     }
@@ -96,7 +95,7 @@ const registerSignals = (options = {}) => {
     signals: selected,
     getCleanupFailed: cleanup.getCleanupFailed,
   };
-  setRegistration(processObj, registration);
+  registrations.set(processObj, registration);
   try {
     abortRegistration.attach();
     log.debug("Registered Handlers", { signals: selected.join(", ") });
@@ -108,10 +107,10 @@ const registerSignals = (options = {}) => {
       const registrationWithRecovery = createRecoveryRegistration({
         processObj,
         removeHandlers: abortRegistration.removeHandlers,
-        deleteRegistration,
+        deleteRegistration: (processObj) => registrations.delete(processObj),
       });
       attachFailure(error, "registration", registrationWithRecovery.recovery);
-      setRegistration(processObj, registrationWithRecovery);
+      registrations.set(processObj, registrationWithRecovery);
     }
     throw error;
   }

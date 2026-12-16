@@ -1,5 +1,5 @@
 import rollbackRegistration from "./rollback.mjs";
-import registrationStateUpdates from "../registration/state-updates.mjs";
+import setRegistrationReady from "../registration/update/ready.mjs";
 
 function installWithRollback({
   processObj,
@@ -33,7 +33,7 @@ function installWithRollback({
     markSetupComplete();
     if (isCleanupPending() || (oneShot && fired.size === selected.length))
       registration.removeHandlers();
-    registrationStateUpdates.setRegistrationReady(registration, true);
+    setRegistrationReady(registration, true);
   } catch (error) {
     rollbackRegistration({
       error,

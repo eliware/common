@@ -1,12 +1,9 @@
-import __methods from "./current-path.mjs";
-export const path = __methods.path;
-export const resolvePath = __methods.resolvePath;
-export const relativePath = __methods.relativePath;
-import __methods1 from "./base.mjs";
-export const getCurrentFilename = __methods1.getCurrentFilename;
-export const getCurrentDirname = __methods1.getCurrentDirname;
+export { default as path } from "./operations/join.mjs";
+export { default as resolvePath } from "./operations/resolve.mjs";
+export { default as relativePath } from "./operations/relative.mjs";
+export { default as getCurrentFilename } from "./current/filename.mjs";
+export { default as getCurrentDirname } from "./current/dirname.mjs";
 export { default as pathUrl } from "./conversions.mjs";
 export { default as fileUrlToPath } from "./file-url-to-path.mjs";
 export { default as createPathHelpers } from "./create-path-helpers.mjs";
-import __methods2 from "./current-path.mjs";
-export default __methods2.path;
+export { default } from "./operations/join.mjs";

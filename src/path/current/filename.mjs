@@ -1,5 +1,4 @@
 import { fileURLToPath } from "url";
-import { dirname as pathDirname } from "path";
 
 const getCurrentFilename = (metaOrDir) => {
   if (typeof metaOrDir === "string") return metaOrDir;
@@ -9,9 +8,4 @@ const getCurrentFilename = (metaOrDir) => {
   );
 };
 
-const getCurrentDirname = (metaOrDir, dirnameFn = pathDirname) => {
-  if (typeof metaOrDir === "string") return metaOrDir;
-  return dirnameFn(getCurrentFilename(metaOrDir));
-};
-
-export default { getCurrentFilename, getCurrentDirname };
+export default getCurrentFilename;
