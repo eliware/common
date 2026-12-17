@@ -6,6 +6,11 @@
 
 - Update the development test dependency to 20.0.0 and TypeScript to 7.1.2.
 
+### Fixed
+
+- Remove signal listeners that fire during registration.
+- Hide configured literal values when text rules change part of the value.
+
 ## 19.2.0 — 2026-12-16
 
 ### Fixed

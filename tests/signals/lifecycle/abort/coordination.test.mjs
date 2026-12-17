@@ -15,3 +15,31 @@ test("coordinates abort events with process handler cleanup", () => {
   expect(removeHandlers).toHaveBeenCalledTimes(1);
   expect(coordination.getRemoved()).toBe(true);
 });
+
+test("removes a listener installed after a synchronous abort", () => {
+  const listeners = new Set();
+  const signal = {
+    aborted: false,
+    addEventListener: (_event, listener) => {
+      listener();
+      listeners.add(listener);
+    },
+    removeEventListener: (_event, listener) => listeners.delete(listener),
+  };
+  const removeHandlers = jest.fn();
+  const coordination = createAbortCoordination({ signal, removeHandlers });
+
+  coordination.attach();
+
+  expect(listeners.size).toBe(0);
+  expect(removeHandlers).toHaveBeenCalledTimes(1);
+  expect(coordination.getRemoved()).toBe(true);
+});
+
+test("cleans up an already aborted signal during attachment", () => {
+  const removeHandlers = jest.fn();
+  const coordination = createAbortCoordination({ signal: { aborted: true }, removeHandlers });
+  coordination.attach();
+  expect(removeHandlers).toHaveBeenCalledTimes(1);
+  expect(coordination.getRemoved()).toBe(true);
+});
