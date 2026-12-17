@@ -1,4 +1,4 @@
-version: "19.2"
+version: "20.0"
 description: Defines requirements for the consolidated Eliware common package.
 directives:
   - id: E-100.0
