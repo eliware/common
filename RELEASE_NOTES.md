@@ -2,10 +2,6 @@
 
 ## 20.0.0 — 2026-12-17
 
-### Changed
-
-- Update the development test dependency to 20.0.0 and TypeScript to 7.1.2.
-
 ### Fixed
 
 - Remove signal listeners that fire during registration.

@@ -88,6 +88,7 @@ const clean = replaceLiteralSecret("token=example-secret", "example-secret");
 ```
 
 Literal matching is exact and case-sensitive.
+If text rules change part of a configured literal, the function can return only the redaction marker.
 Pass no more than 100 literal secrets with 10,000 characters total.
 The function throws a `RangeError` when the secret limits are exceeded.
 
