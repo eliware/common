@@ -1,6 +1,6 @@
 {
   "name": "@eliware/common",
-  "version": "22.0.0",
+  "version": "23.0.0",
   "type": "module",
   "description": "Node.js utility library for redaction, logging, filesystem and path helpers, process handlers, and Snowflake IDs.",
   "keywords": [
@@ -46,7 +46,7 @@
     "winston": "^3.19.0"
   },
   "devDependencies": {
-    "@eliware/test": "22.0.0",
+    "@eliware/test": "23.0.0",
     "typescript": "^7.1.2"
   },
   "jest": {

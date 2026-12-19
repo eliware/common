@@ -1,5 +1,11 @@
 # Release Notes
 
+## 23.0.0 — 2026-12-19
+
+### Changed
+
+- Update the repository test dependency to 23.0.0.
+
 ## 22.0.0 — 2026-12-19
 
 ### Fixed
