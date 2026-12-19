@@ -52,6 +52,8 @@ The read-only `ready` property is true after handler setup ends.
 The read-only `removed` property reports cleanup state.
 The `removed` property stays false until cleanup removes every handler and abort listener.
 If removal fails, the function throws and lets a later call retry failed cleanup.
+
+If a signal returns `false` from `removeEventListener()`, cleanup reports failure.
 If setup cleanup fails, the thrown error includes `registration.removeHandlers()` for retry.
 
 The function returns logger and listener failures to the caller.
