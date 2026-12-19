@@ -24,3 +24,10 @@ test("rejects signals without a removeEventListener method", () => {
     "signal must provide removeEventListener",
   );
 });
+
+test("rejects a failed abort listener removal", () => {
+  const signal = { removeEventListener: jest.fn(() => false) };
+  expect(() => removeAbortListener({ signal, abortListener: jest.fn() })).toThrow(
+    "signal rejected abort listener removal",
+  );
+});

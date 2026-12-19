@@ -2,6 +2,10 @@
 
 ## 22.0.0 — 2026-12-19
 
+### Fixed
+
+- Keep abort listener cleanup retryable when a signal rejects removal.
+
 ### Changed
 
 - Update the repository test dependency to 22.0.0.

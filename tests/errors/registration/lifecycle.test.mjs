@@ -66,7 +66,9 @@ test("removes a synchronously fired abort listener after attachment completes", 
       listener();
       listeners.add(listener);
     }),
-    removeEventListener: jest.fn((_event, listener) => listeners.delete(listener)),
+    removeEventListener: jest.fn((_event, listener) => {
+      listeners.delete(listener);
+    }),
   };
   registerHandlers({ processObj, log: log(), events: ["warning"], signal });
 

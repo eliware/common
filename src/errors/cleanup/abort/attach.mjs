@@ -1,4 +1,5 @@
 import attachFailure from "../../failure.mjs";
+import removeAbortListener from "./remove.mjs";
 
 function attachAbortListener({ signal, abortListener, onAttach }) {
   if (!signal || !abortListener) return;
@@ -16,14 +17,14 @@ function attachAbortListener({ signal, abortListener, onAttach }) {
   } catch (error) {
     adding = false;
     try {
-      signal.removeEventListener("abort", listener);
+      removeAbortListener({ signal, abortListener: listener });
     } catch (cleanupError) {
       attachFailure(error, "abortCleanupError", cleanupError);
     }
     throw error;
   }
   adding = false;
-  if (firedWhileAdding) signal.removeEventListener("abort", listener);
+  if (firedWhileAdding) removeAbortListener({ signal, abortListener: listener });
   else if (signal.aborted) listener();
 }
 
