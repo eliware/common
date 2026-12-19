@@ -1,4 +1,4 @@
-import detectBoundaryJwt from "../../../../src/redact/text/boundary/detect-jwt.mjs";
+import detectBoundaryJwt from "../../../../../src/redact/text/boundary/jwt/detect.mjs";
 
 test("leaves inputs alone when they fit within the output boundary", () => {
   expect(detectBoundaryJwt("plain text", 20, 20)).toMatchObject({

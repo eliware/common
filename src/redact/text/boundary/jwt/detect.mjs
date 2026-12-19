@@ -1,5 +1,5 @@
-import redactJwtAtBoundary, { boundedJwtMarker } from "./jwt.mjs";
-import prepareBoundaryScanInput from "./scan-input.mjs";
+import redactJwtAtBoundary, { boundedJwtMarker } from "./redact.mjs";
+import prepareBoundaryScanInput from "../scan-input.mjs";
 
 function detectBoundaryJwt(input, maxLength, processingLimit) {
   const boundaryInput = prepareBoundaryScanInput(input, maxLength, processingLimit);

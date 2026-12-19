@@ -1,5 +1,5 @@
 import { expect, jest, test } from "@jest/globals";
-import applyRegistrationPolicy from "../../../src/signals/lifecycle/registration-policy.mjs";
+import applyRegistrationPolicy from "../../../src/signals/registration/policy.mjs";
 
 const makeRegistration = () => ({
   log: {},

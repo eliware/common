@@ -1,6 +1,6 @@
 import redactJwtAtBoundary, {
   boundedJwtMarker,
-} from "../../../../src/redact/text/boundary/jwt.mjs";
+} from "../../../../../src/redact/text/boundary/jwt/redact.mjs";
 
 test("replaces a JWT that crosses the output boundary", () => {
   expect(redactJwtAtBoundary("prefix eyJabcde.payload.signature", 13, true)).toEqual({

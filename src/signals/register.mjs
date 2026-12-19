@@ -1,6 +1,6 @@
 import validateRegistrationOptions from "./lifecycle/validation/registration-options.mjs";
 import registrations from "./lifecycle/registration.mjs";
-import applyRegistrationPolicy from "./lifecycle/registration-policy.mjs";
+import applyRegistrationPolicy from "./registration/policy.mjs";
 import createShutdown from "./lifecycle/shutdown.mjs";
 import installHandlers from "./lifecycle/handlers.mjs";
 import createCleanup from "./lifecycle/cleanup.mjs";

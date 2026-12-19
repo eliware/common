@@ -1,7 +1,5 @@
+import dispatchRedaction from "./dispatch.mjs";
 import normalizePolicy from "../../policy/normalize-policy.mjs";
-import redactError from "./error.mjs";
-import redactArray from "./array.mjs";
-import redactObject from "./object.mjs";
 import normalizeTraversalLimits from "../../limits/normalize/traversal-limits.mjs";
 import classifyValue from "./classify.mjs";
 
@@ -17,28 +15,9 @@ function redact(value, policy, limits, seen, depth) {
   if (seen.has(value)) return policy.circularMarker ?? "[CIRCULAR]";
   const classification = classifyValue(value);
   if (classification.failed) return classification.isArray === true ? [] : {};
-  const { isArray, isError } = classification;
-  if (isError) {
-    seen.set(value, true);
-    try {
-      return redactError(
-        value,
-        policy,
-        (child) => redact(child, policy, limits, seen, depth + 1),
-        limits.maxKeys,
-      );
-    } finally {
-      seen.delete(value);
-    }
-  }
   seen.set(value, true);
   try {
-    if (isArray) {
-      return redactArray(value, policy, limits, (child) =>
-        redact(child, policy, limits, seen, depth + 1),
-      );
-    }
-    return redactObject(value, policy, limits, (child) =>
+    return dispatchRedaction(value, classification, policy, limits, (child) =>
       redact(child, policy, limits, seen, depth + 1),
     );
   } finally {
