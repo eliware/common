@@ -2,6 +2,10 @@
 
 ## 24.0.0 — 2026-12-20
 
+### Fixed
+
+- Redact JWT prefixes that cross the text output limit.
+
 ### Changed
 
 - Update the repository test dependency to 24.0.0.

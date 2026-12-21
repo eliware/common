@@ -96,7 +96,7 @@ The default output limit is 10,000 characters.
 Set `maxOutputLength` to change it.
 The function returns no more than this limit.
 
-It scans the longest configured secret after the output limit to catch a literal that crosses the limit.
+It checks for configured secrets and JWT prefixes that cross the output limit.
 It uses `[TRUNCATED]` when that marker fits.
 Limits from 1 to 10 use `…`.
 A zero limit returns an empty string.
