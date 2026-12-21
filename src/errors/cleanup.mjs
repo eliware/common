@@ -1,5 +1,5 @@
 import createHandlerRemoval from "./handler-removal.mjs";
-import createAbortRegistration from "./cleanup/abort-registration.mjs";
+import createAbortRegistration from "./cleanup/abort/registration.mjs";
 import finalizeCleanup from "./cleanup/finalize.mjs";
 import setRegistrationRemoved from "./registration/update/removed.mjs";
 

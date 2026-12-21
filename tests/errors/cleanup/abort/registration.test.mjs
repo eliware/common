@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import createAbortRegistration from "../../../src/errors/cleanup/abort-registration.mjs";
+import createAbortRegistration from "../../../../src/errors/cleanup/abort/registration.mjs";
 
 test("removes the assigned abort listener", () => {
   const signal = { removeEventListener: jest.fn() };

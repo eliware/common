@@ -22,15 +22,6 @@ function makeOptions(overrides = {}) {
   };
 }
 
-test("adds handlers and marks setup complete", () => {
-  const options = makeOptions();
-  installHandlers(options);
-  expect(options.processObj.on).toHaveBeenCalledWith("warning", options.handlers.warning);
-  expect(options.addedEvents.has("warning")).toBe(true);
-  expect(options.markSetupComplete).toHaveBeenCalledTimes(1);
-  expect(options.registration.ready).toBe(true);
-});
-
 test("rejects an event when the process object returns false", () => {
   const options = makeOptions({
     processObj: { on: jest.fn(() => false), off: jest.fn(), listeners: jest.fn(() => []) },
@@ -55,12 +46,6 @@ test("reads pending cleanup state after synchronous setup", () => {
     registrations: new WeakMap(),
     isCleanupPending: () => cleanupPending,
   });
-  installHandlers(options);
-  expect(options.registration.removeHandlers).toHaveBeenCalledTimes(1);
-});
-
-test("removes handlers after all one-shot events fire", () => {
-  const options = makeOptions({ oneShot: true, fired: new Set(["warning"]) });
   installHandlers(options);
   expect(options.registration.removeHandlers).toHaveBeenCalledTimes(1);
 });

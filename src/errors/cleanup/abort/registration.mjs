@@ -1,10 +1,10 @@
-import cleanupAbortListener from "./abort/cleanup.mjs";
+import removeAbortListener from "./remove.mjs";
 
 function createAbortRegistration(signal) {
   let abortListener;
   return {
     remove(fallbackListener) {
-      cleanupAbortListener({ signal, abortListener: abortListener ?? fallbackListener });
+      removeAbortListener({ signal, abortListener: abortListener ?? fallbackListener });
     },
     setListener(listener) {
       abortListener = listener;

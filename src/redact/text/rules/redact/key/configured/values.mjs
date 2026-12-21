@@ -1,13 +1,9 @@
 import applyTextRules from "../../../../apply/text-rules.mjs";
-import createConfiguredKeyPatterns from "./patterns.mjs";
+import createConfiguredKeyRules from "./rules.mjs";
 
 function redactConfiguredKeyValues(value, keys, marker = "[REDACTED]") {
-  const patterns = createConfiguredKeyPatterns(keys);
-  if (!patterns) return String(value ?? "");
-  const rules = [
-    [patterns.query, (_match, prefix) => `${prefix}${marker}`],
-    [patterns.assignment, (_match, prefix) => `${prefix}${marker}`],
-  ];
+  const rules = createConfiguredKeyRules(keys, marker);
+  if (!rules) return String(value ?? "");
   return applyTextRules(value, rules);
 }
 
