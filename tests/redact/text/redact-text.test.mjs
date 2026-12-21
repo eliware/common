@@ -187,3 +187,8 @@ test("redacts key material when a bounded input cuts off its closing delimiter",
 
   expect(redactText(input, { maxOutputLength: 40 })).toBe("[REDACTED][TRUNCATED]");
 });
+
+test("redacts a JWT that begins just before the output limit", () => {
+  const output = redactText("prefix eyJabcde.payload.signature", { maxOutputLength: 10 });
+  expect(output).not.toContain("eyJ");
+});

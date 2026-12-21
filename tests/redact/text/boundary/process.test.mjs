@@ -7,7 +7,7 @@ test("prepares boundary input and finalizes transformed output", () => {
     (input, secrets, limit) => {
       expect(input).toBe("value");
       expect(secrets).toEqual([]);
-      expect(limit).toBe(10);
+      expect(limit).toBe(18);
       return input.toUpperCase();
     },
   );
