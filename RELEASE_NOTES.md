@@ -1,5 +1,12 @@
 # Release Notes
 
+## 25.0.0 — 2026-12-22
+
+### Changed
+
+- Update the repository test dependency to 25.0.0.
+- Use the native Linux filename in the path test without Windows separator handling.
+
 ## 24.0.0 — 2026-12-20
 
 ### Fixed

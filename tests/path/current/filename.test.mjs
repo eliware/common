@@ -1,15 +1,11 @@
 import { fileURLToPath } from "url";
-import { dirname as pathDirname } from "path";
+import { basename as pathBasename, dirname as pathDirname } from "path";
 import getCurrentFilename from "../../../src/path/current/filename.mjs";
 
 const testDir = pathDirname(fileURLToPath(import.meta.url));
 
 test("getCurrentFilename resolves module URLs and preserves directory strings", () => {
-  expect(
-    getCurrentFilename(import.meta)
-      .replace(/\\/g, "/")
-      .endsWith("/filename.test.mjs"),
-  ).toBe(true);
+  expect(pathBasename(getCurrentFilename(import.meta))).toBe("filename.test.mjs");
   expect(getCurrentFilename(testDir)).toBe(testDir);
 });
 
