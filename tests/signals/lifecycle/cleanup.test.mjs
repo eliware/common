@@ -203,3 +203,24 @@ test("supports process objects without exit", async () => {
   registration.removeHandlers();
   expect(registration.removed).toBe(true);
 });
+
+test("removes an abort listener when attachment throws after adding it", () => {
+  const processObj = makeProcess();
+  const listeners = new Set();
+  const signal = {
+    aborted: false,
+    addEventListener(_event, listener) {
+      listeners.add(listener);
+      throw new Error("attachment failed");
+    },
+    removeEventListener(_event, listener) {
+      listeners.delete(listener);
+    },
+  };
+
+  expect(() =>
+    registerSignals({ processObj, log: makeLog(), signals: ["SIGTERM"], signal }),
+  ).toThrow("attachment failed");
+  expect(listeners.size).toBe(0);
+  expect(processObj.off).toHaveBeenCalled();
+});

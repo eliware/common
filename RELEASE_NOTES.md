@@ -2,6 +2,10 @@
 
 ## 25.0.0 — 2026-12-22
 
+### Fixed
+
+- Preserve text assignments with longer names that end in a sensitive key.
+
 ### Changed
 
 - Remove the Dev deployment from Knit and request notifications for pushes and version tags.

@@ -24,3 +24,9 @@ test("preserves replacement syntax in configured markers", () => {
     "token=$& ?token=$&",
   );
 });
+
+test("matches complete configured key names", () => {
+  expect(redactConfiguredKeyValues("notoken=public ?notoken=public token=private", ["token"])).toBe(
+    "notoken=public ?notoken=public token=[REDACTED]",
+  );
+});

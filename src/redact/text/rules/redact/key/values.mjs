@@ -4,7 +4,10 @@ import { SECRET_KEY_PATTERN } from "../../../patterns/secret-key-patterns.mjs";
 const rules = [
   [new RegExp(`([?&]${SECRET_KEY_PATTERN}=)[^&#\\s]+`, "giu"), "$1[REDACTED]"],
   [
-    new RegExp(`((?:${SECRET_KEY_PATTERN})\\s*[=:]\\s*)(?:"[^"]*"|'[^']*'|[^\\s,};&]+)`, "giu"),
+    new RegExp(
+      `(?<![\\p{L}\\p{N}_-])((?:${SECRET_KEY_PATTERN})\\s*[=:]\\s*)(?:"[^"]*"|'[^']*'|[^\\s,};&]+)`,
+      "giu",
+    ),
     "$1[REDACTED]",
   ],
 ];
