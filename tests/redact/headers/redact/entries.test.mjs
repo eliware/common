@@ -22,3 +22,28 @@ test("returns no entries when the source iterator throws", () => {
 
   expect(redactEntries(entries, "array", {})).toEqual([]);
 });
+
+test("returns no partial entries when a pair cannot be read", () => {
+  const pair = new Proxy(["accept", "json"], {
+    get(target, key, receiver) {
+      if (key === "1") throw new Error("blocked");
+      return Reflect.get(target, key, receiver);
+    },
+  });
+  expect(redactEntries([["authorization", "secret"], pair], "entries", {})).toEqual({});
+});
+
+test("returns no partial entries when a pair changes during inspection", () => {
+  let reads = 0;
+  const pair = new Proxy(["accept", "json"], {
+    get(target, key, receiver) {
+      if (key === "0" && ++reads > 1) throw new Error("blocked");
+      return Reflect.get(target, key, receiver);
+    },
+  });
+  expect(redactEntries([["authorization", "secret"], pair], "array", {})).toEqual([]);
+});
+
+test("converts valid entries to a lowercase object", () => {
+  expect(redactEntries([["Accept", "json"]], "entries", {})).toEqual({ accept: "json" });
+});

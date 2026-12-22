@@ -1,4 +1,4 @@
-function validEntries(entries) {
+function validEntries(entries, throwOnError = false) {
   try {
     return entries.every(
       (entry) =>
@@ -7,7 +7,8 @@ function validEntries(entries) {
         typeof entry[0] === "string" &&
         typeof entry[1] === "string",
     );
-  } catch {
+  } catch (error) {
+    if (throwOnError) throw error;
     return false;
   }
 }

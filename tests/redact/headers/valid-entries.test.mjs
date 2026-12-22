@@ -27,3 +27,12 @@ test("rejects an entry list that throws during validation", () => {
 
   expect(validEntries(entries)).toBe(false);
 });
+
+test("propagates validation errors when requested", () => {
+  const entry = new Proxy(["name", "value"], {
+    get() {
+      throw new Error("blocked");
+    },
+  });
+  expect(() => validEntries([entry], true)).toThrow("blocked");
+});

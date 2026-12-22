@@ -6,14 +6,16 @@ function redactEntries(entries, type, options) {
   const redactedEntries = [];
   try {
     for (const entry of entries) {
-      if (!validEntries([entry])) continue;
       try {
+        if (!validEntries([entry], true)) continue;
         const [key, value] = entry;
         const normalizedKey = key.toLowerCase();
         const record = {};
         Object.defineProperty(record, normalizedKey, { value, enumerable: true });
         redactedEntries.push([key, redactValue(record, options)[normalizedKey]]);
-      } catch {}
+      } catch {
+        return type === "entries" ? {} : [];
+      }
     }
   } catch {
     return [];

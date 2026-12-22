@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Return an empty result when a header pair cannot be read.
 - Preserve text assignments with longer names that end in a sensitive key.
 
 ### Changed
