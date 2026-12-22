@@ -1,3 +1,4 @@
+import readPropertyValue from "./value.mjs";
 import attemptArrayOperation from "../attempt.mjs";
 import isArrayIndexName from "../index-name.mjs";
 
@@ -29,14 +30,9 @@ function inspectArrayProperties(value, policy, limits, retainedEntries) {
       truncated = true;
       break;
     }
-    let propertyValue;
-    if (!sensitive && !("value" in descriptor)) {
-      propertyValue = value[key];
-      if (typeof propertyValue === "function") continue;
-    } else if (!sensitive) {
-      propertyValue = descriptor.value;
-      if (typeof propertyValue === "function") continue;
-    }
+    const result = readPropertyValue(value, key, descriptor, sensitive);
+    if (result.omit) continue;
+    const { propertyValue } = result;
     properties.push({ key, propertyValue, sensitive });
     retained++;
   }

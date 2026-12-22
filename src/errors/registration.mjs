@@ -1,3 +1,4 @@
+import selectAttachmentMode from "./registration/attachment-mode.mjs";
 import logger from "../log/index.mjs";
 import { defaultEvents } from "./constants.mjs";
 import validateRegistrationOptions from "./registration/validate-options.mjs";
@@ -18,8 +19,7 @@ function registerHandlers({
   const existing = registrations.get(processObj);
   if (existing && !existing.ready) throw new Error("registration setup is incomplete");
   if (existing) return existing;
-  const add = once && typeof processObj.once === "function" ? "once" : "on";
-  const oneShot = once;
+  const { add, oneShot } = selectAttachmentMode(processObj, once);
   const { registration, eventState, setupState, handlers } = createRegistrationHandlers({
     selected,
     log,
