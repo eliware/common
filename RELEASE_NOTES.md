@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Remove the Dev deployment from Knit and request notifications for pushes and version tags.
 - Update the repository test dependency to 25.0.0.
 - Use the native Linux filename in the path test without Windows separator handling.
 
