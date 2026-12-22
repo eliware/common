@@ -4,14 +4,14 @@
 
 ### Fixed
 
-- Return an empty result when a header pair cannot be read.
 - Preserve text assignments with longer names that end in a sensitive key.
+- Redact short JWT prefixes that cross the output limit.
+- Return an empty result when a header pair cannot be read.
+- Exclude non-sensitive function data properties from the array property key limit.
 
 ### Changed
 
-- Remove the Dev deployment from Knit and request notifications for pushes and version tags.
-- Update the repository test dependency to 25.0.0.
-- Use the native Linux filename in the path test without Windows separator handling.
+- Remove the Dev deployment from the Knit workflow. Pushes and version tags request notifications without deployment.
 
 ## 24.0.0 — 2026-12-20
 

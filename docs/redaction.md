@@ -60,6 +60,7 @@ It marks omitted object properties with `__truncated` and omitted array entries 
 It chooses a numeric suffix when an object has a `__truncated` property.
 It does not read values for sensitive object properties or array entries.
 When it copies array properties, it omits non-sensitive function-valued properties.
+The function does not read accessors after it reaches the key limit.
 
 ## Redact headers
 
@@ -70,12 +71,14 @@ Header names match without regard to case.
 - Pair arrays keep duplicate names and return an array.
 - `entries()` inputs return lowercase names. The last value wins unless an earlier value was redacted.
 - Malformed pairs are skipped while valid pairs remain.
-- Unreadable iterables return an empty array.
+- An unreadable header pair returns an empty array or an empty object for an `entries()` input.
+- An unreadable iterator returns an empty array.
 
 ## Redact text
 
 `redactText` checks authorization and bearer values, credential assignments, query values, provider tokens, JWT-like strings, and key blocks.
 The function also checks names supplied through `keys` and literal values supplied through `secrets`.
+Assignment matching uses complete key names. A key suffix inside a longer name does not match.
 
 ```js
 import { redactText, replaceLiteralSecret } from "@eliware/common";
