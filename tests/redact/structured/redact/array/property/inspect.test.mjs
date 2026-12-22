@@ -62,3 +62,15 @@ test("marks results truncated when the key limit omits a property", () => {
   expect(inspection.properties).toHaveLength(1);
   expect(inspection.truncated).toBe(true);
 });
+
+test("does not count omitted functions against the key limit", () => {
+  const input = [];
+  input.skip = () => {};
+  input.keep = "visible";
+  expect(
+    inspectArrayProperties(input, normalizePolicy(), { ...DEFAULT_LIMITS, maxKeys: 1 }, 0),
+  ).toEqual({
+    properties: [{ key: "keep", propertyValue: "visible", sensitive: false }],
+    truncated: false,
+  });
+});

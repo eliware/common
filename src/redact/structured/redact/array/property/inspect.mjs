@@ -26,6 +26,7 @@ function inspectArrayProperties(value, policy, limits, retainedEntries) {
     }
     const { value: descriptor } = descriptorResult;
     if (!descriptor || !descriptor.enumerable) continue;
+    if (!sensitive && "value" in descriptor && typeof descriptor.value === "function") continue;
     if (retained >= limits.maxKeys) {
       truncated = true;
       break;

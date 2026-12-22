@@ -1,4 +1,4 @@
-const boundedJwtPattern = /\beyJ[A-Za-z0-9_-]{5,}(?:\.[A-Za-z0-9_-]*){0,2}/gu;
+const boundedJwtPattern = /\beyJ[A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]*){0,2}/gu;
 
 export const boundedJwtMarker = "\u0000BOUNDARY_MARKER\u0000";
 

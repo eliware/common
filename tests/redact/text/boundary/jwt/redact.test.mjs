@@ -50,3 +50,10 @@ test("replaces a JWT prefix when the scan ends before its boundary", () => {
     redacted: true,
   });
 });
+
+test("redacts a short JWT prefix when the scan ends within the credential", () => {
+  expect(redactJwtAtBoundary("prefix eyJab.aaa", 13, true)).toEqual({
+    output: `prefix ${boundedJwtMarker}`,
+    redacted: true,
+  });
+});
