@@ -1,6 +1,5 @@
 import selectAttachmentMode from "./registration/attachment-mode.mjs";
 import logger from "../log/index.mjs";
-import { defaultEvents } from "./constants.mjs";
 import validateRegistrationOptions from "./registration/validate-options.mjs";
 import createCleanup from "./cleanup.mjs";
 import createRegistrationHandlers from "./registration/create-handlers.mjs";
@@ -64,5 +63,4 @@ function registerHandlers({
   });
 }
 
-export { defaultEvents };
 export default registerHandlers;

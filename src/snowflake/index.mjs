@@ -1,8 +1,3 @@
-import { constants } from "./constants.mjs";
-import createGenerator from "./generator.mjs";
-
-export const createSnowflakeGenerator = createGenerator;
-export const generate = createGenerator();
-export const snowflake = generate;
-export { constants };
-export default generate;
+export { constants } from "./constants.mjs";
+export { default as createSnowflakeGenerator } from "./generator.mjs";
+export { default, default as generate, default as snowflake } from "./shared-generator.mjs";

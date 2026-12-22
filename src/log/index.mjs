@@ -10,6 +10,4 @@ export {
 } from "../redact/index.mjs";
 export { createLogger };
 
-const log = createLogger();
-export default log;
-export { log };
+export { default, default as log } from "./default.mjs";
