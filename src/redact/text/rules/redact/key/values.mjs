@@ -5,7 +5,7 @@ const rules = [
   [new RegExp(`([?&]${SECRET_KEY_PATTERN}=)[^&#\\s]+`, "giu"), "$1[REDACTED]"],
   [
     new RegExp(
-      `(?<![\\p{L}\\p{N}_-])((?:${SECRET_KEY_PATTERN})\\s*[=:]\\s*)(?:"[^"]*"|'[^']*'|[^\\s,};&]+)`,
+      `(?<![\\p{L}\\p{N}_-])((?:--)?(?:${SECRET_KEY_PATTERN})\\s*[=:]\\s*)(?:"[^"]*"|'[^']*'|[^\\s,};&]+)`,
       "giu",
     ),
     "$1[REDACTED]",

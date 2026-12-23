@@ -10,7 +10,7 @@ function createConfiguredKeyPatterns(keys) {
   return {
     query: new RegExp(`([?&]${keyPattern}=)(?:"[^"]*"|'[^']*'|[^&#\\s]+)`, "giu"),
     assignment: new RegExp(
-      `(?<![\\p{L}\\p{N}_?&-])(${keyPattern}\\s*[=:]\\s*)${valuePattern}`,
+      `(?<![\\p{L}\\p{N}_?&-])((?:--)?${keyPattern}\\s*[=:]\\s*)${valuePattern}`,
       "giu",
     ),
   };

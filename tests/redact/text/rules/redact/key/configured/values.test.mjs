@@ -30,3 +30,11 @@ test("matches complete configured key names", () => {
     "notoken=public ?notoken=public token=[REDACTED]",
   );
 });
+
+test("redacts configured CLI options without matching longer names", () => {
+  expect(
+    redactConfiguredKeyValues("deploy --customer_ref=private my-customer_ref=public", [
+      "customer_ref",
+    ]),
+  ).toBe("deploy --customer_ref=[REDACTED] my-customer_ref=public");
+});

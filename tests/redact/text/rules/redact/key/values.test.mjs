@@ -13,3 +13,9 @@ test("preserves assignments with longer nonsensitive names", () => {
     "notoken=public my-token=public token=[REDACTED]",
   );
 });
+
+test("redacts CLI option assignments without matching longer names", () => {
+  expect(redactKeyValues("deploy --password=private --token=secret my-token=public")).toBe(
+    "deploy --password=[REDACTED] --token=[REDACTED] my-token=public",
+  );
+});

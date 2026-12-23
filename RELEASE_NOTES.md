@@ -1,5 +1,12 @@
 # Release Notes
 
+## 25.0.1 — 2026-12-23
+
+### Fixed
+
+- Restore redaction of CLI password, token, and configured key assignments.
+- Preserve unrelated longer key names when matching assignments.
+
 ## 25.0.0 — 2026-12-22
 
 ### Fixed
