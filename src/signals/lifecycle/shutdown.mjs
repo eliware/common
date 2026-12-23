@@ -1,5 +1,5 @@
 import createBeforeExitRegistration from "./before/exit-registration.mjs";
-import createHookRunner from "./hooks.mjs";
+import createShutdownHookRunner from "./hooks/runner.mjs";
 import createExitPolicy from "./exit-policy.mjs";
 import createSafeLogger from "./logging.mjs";
 
@@ -10,10 +10,7 @@ const createShutdown = ({ hooks, log, processObj, exit, exitCode }) => {
   let hooksFinished = false;
   const exitPolicy = createExitPolicy({ processObj, exit, exitCode });
   const logSafely = createSafeLogger(log);
-  const hookRunner = createHookRunner({
-    hooks,
-    onError: () => logSafely("error", "A shutdown cleanup function failed."),
-  });
+  const hookRunner = createShutdownHookRunner({ hooks, logSafely });
   const runHooks = hookRunner.run;
   const shutdown = (receivedSignal = "manual") => {
     if (!active) return Promise.resolve();

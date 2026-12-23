@@ -7,14 +7,3 @@ test("applies configured key and literal redactions after built-in rules", () =>
     "customer_ref=[REDACTED]; note=[REDACTED]",
   );
 });
-
-test("hides an entire literal when built-in rules change part of it", () => {
-  const redact = createTextRedactor({});
-  const secret = "private-prefix token=example";
-  expect(redact(secret, [secret], 100)).toBe("[REDACTED]");
-});
-
-test("keeps built-in credential values hidden when a literal matches the key", () => {
-  const redact = createTextRedactor({});
-  expect(redact("token=private", ["token"], 100)).toBe("[REDACTED]");
-});

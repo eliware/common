@@ -1,7 +1,6 @@
 import applyConfiguredTextRedactions from "./configured/text-redactions.mjs";
 import applyBuiltInTextRedactions from "../rules/apply.mjs";
-import replaceLiteralSecrets from "../replace-literal/secrets.mjs";
-import limitOutput from "../limit-output.mjs";
+import ensureLiteralSafety from "./literal-safety.mjs";
 
 function createTextRedactor(options) {
   return (input, secrets, processingLimit) => {
@@ -12,16 +11,7 @@ function createTextRedactor(options) {
       maxOutputLength: processingLimit,
     };
     const result = applyConfiguredTextRedactions(output, configured);
-    const marker = options.marker ?? "[REDACTED]";
-    const masked = replaceLiteralSecrets(input, secrets, marker);
-    if (masked !== input) {
-      const alternate = applyConfiguredTextRedactions(
-        applyBuiltInTextRedactions(masked),
-        configured,
-      );
-      if (alternate !== result) return limitOutput(marker, processingLimit);
-    }
-    return result;
+    return ensureLiteralSafety({ input, secrets, processingLimit, options, configured, result });
   };
 }
 
