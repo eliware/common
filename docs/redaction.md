@@ -79,6 +79,7 @@ Header names match without regard to case.
 `redactText` checks authorization and bearer values, credential assignments, query values, provider tokens, JWT-like strings, and key blocks.
 The function also checks names supplied through `keys` and literal values supplied through `secrets`.
 Assignment matching uses complete key names. A key suffix inside a longer name does not match.
+The function also redacts CLI assignments with two leading hyphens.
 
 ```js
 import { redactText, replaceLiteralSecret } from "@eliware/common";
@@ -88,8 +89,10 @@ const message = redactText("sessionId=example-value", {
   marker: "[HIDDEN]",
 });
 const clean = replaceLiteralSecret("token=example-secret", "example-secret");
+const command = redactText("deploy --password=example-secret");
 ```
 
+The command example returns `deploy --password=[REDACTED]`.
 Literal matching is exact and case-sensitive.
 If text rules change part of a configured literal, the function can return only the redaction marker.
 Pass no more than 100 literal secrets with 10,000 characters total.
