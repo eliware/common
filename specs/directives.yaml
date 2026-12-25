@@ -1,5 +1,5 @@
-version: "25.0"
-description: Defines requirements for the consolidated Eliware common package.
+version: "26.0"
+description: Defines requirements for the consolidated eliware common package.
 directives:
   - id: E-100.0
     dos:
@@ -14,6 +14,6 @@ directives:
       - Run repository validation through eliware-test.
       - Limit published files to package code and user documentation.
     donts:
-      - Do not depend on the former Eliware runtime packages for merged behavior.
+      - Do not depend on the former eliware runtime packages for merged behavior.
       - Do not add global configuration or import-time work.
       - Do not combine unrelated responsibilities in one source module.

@@ -2,7 +2,7 @@
 
 ## Project
 
-Eliware maintains `@eliware/common`, a shared native ESM package for Node.js utilities.
+eliware maintains `@eliware/common`, a shared native ESM package for Node.js utilities.
 
 ## Scope and boundaries
 

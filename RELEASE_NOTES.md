@@ -1,5 +1,12 @@
 # Release Notes
 
+## 26.0.0 — 2026-12-25
+
+### Changed
+
+- Update the package and `@eliware/test` dependency to 26.0.0.
+- Use lowercase eliware project names in reader facing prose.
+
 ## 25.0.1 — 2026-12-23
 
 ### Fixed
@@ -130,7 +137,7 @@
 
 ### Changed
 
-- Remove the six former Eliware runtime packages from the package dependencies.
+- Remove the six former eliware runtime packages from the package dependencies.
 - Require `listeners()` on Signals process objects and verify handler removal before cleanup completes.
 - Require error event sources to provide `on()`, `off()`, and `listeners()` methods.
 - Require error handler abort signals to support listener removal.
@@ -168,15 +175,15 @@
 
 ### Changed
 
-- Set the Common package version and each Eliware runtime dependency to 15.0.1.
-- Set the Eliware test dependency to 15.0.1.
+- Set the Common package version and each eliware runtime dependency to 15.0.1.
+- Set the eliware test dependency to 15.0.1.
 - Refresh the lockfile with the latest compatible transitive dependencies.
 
 ## 15.0.0 — 2026-10-21
 
 ### Changed
 
-- Upgrade all Eliware runtime and test dependencies to major version 15.
+- Upgrade all eliware runtime and test dependencies to major version 15.
 - Align package metadata and repository specifications with Convention 15.
 - Export each dependency API from its package. Export `safeSerialize` and other Redact APIs directly from `@eliware/redact`.
 - Restore Log types after `@eliware/log` fixed its public declarations. Remove the internal Log wrapper.
@@ -189,18 +196,18 @@
 
 ### Breaking changes
 
-- Require major version 15 of the Eliware runtime dependencies.
+- Require major version 15 of the eliware runtime dependencies.
 
 ## 14.0.0 — 2026-10-21
 
 ### Added
 
-- Re-exported the complete runtime APIs and public types from the Eliware errors, log, path, redact, signals, and snowflake packages.
+- Re-exported the complete runtime APIs and public types from the eliware errors, log, path, redact, signals, and snowflake packages.
 - Added `createPathHelpers` with structured operation records and added type parity checks for dependency APIs.
 
 ### Changed
 
-- Upgraded the package and its Eliware runtime and test dependencies to major version 14.
+- Upgraded the package and its eliware runtime and test dependencies to major version 14.
 - Aligned package metadata, specifications, CI, npm publication, and Knit workflows with convention version 14.
 - Expanded and corrected the API, setup, usage, package, and troubleshooting guides.
 - Simplified `README.md` and `AGENTS.md` while keeping the content required by repository conventions.
@@ -209,7 +216,7 @@
 
 ### Breaking changes
 
-- Require major version 14 of the Eliware runtime dependencies.
+- Require major version 14 of the eliware runtime dependencies.
 
 ## 12.0.1 — 2026-10-12
 
@@ -226,19 +233,19 @@
 
 ### Changed
 
-- Updated the Eliware runtime dependencies to major version 12.
+- Updated the eliware runtime dependencies to major version 12.
 - Moved the public runtime and declaration entry points into `src/`.
 
 ### Breaking changes
 
 - Removed the root-level `index.mjs` and `index.d.ts` files. Import from `@eliware/common`.
-- Require major version 12 of the Eliware runtime dependencies.
+- Require major version 12 of the eliware runtime dependencies.
 
 ## 2.0.0 — 2026-08-25
 
 ### Changed
 
-- Modernized the package for the shared Eliware conventions and Node.js `>=26`.
+- Modernized the package for the shared eliware conventions and Node.js `>=26`.
 - Replaced direct Jest tooling with `@eliware/test`, with enforced 100×4 coverage and shared linting.
 - Updated CI for Ubuntu and Windows validation on `main`, pull requests, and `v*` tags, with gated publishing.
 - Updated package metadata, documentation, and dependency checks.

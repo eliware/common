@@ -31,7 +31,7 @@ It does not expose CommonJS entry points or private source files.
 
 The package uses Winston for logger transports and output.
 The package includes the Node.js type declarations required by its TypeScript API.
-It no longer requires the six former Eliware runtime packages.
+It no longer requires the six former eliware runtime packages.
 
 ## Move from the former packages
 
