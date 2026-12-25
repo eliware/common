@@ -4,8 +4,7 @@
 
 ### Changed
 
-- Update the package and `@eliware/test` dependency to 26.0.0.
-- Use lowercase eliware project names in reader facing prose.
+- Use lowercase eliware and official project names in reader-facing prose.
 
 ## 25.0.1 — 2026-12-23
 
