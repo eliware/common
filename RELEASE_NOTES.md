@@ -4,7 +4,7 @@
 
 ### Changed
 
-- Upgrade `@eliware/test` to 27.0.0 and refresh compatible dependencies.
+- Use lowercase `eliware` in the README license attribution.
 
 ## 26.0.0 — 2026-12-25
 

@@ -1,4 +1,4 @@
-# Common Package Documentation
+# @eliware/common documentation
 
 Use these guides to install `@eliware/common`, select APIs, and understand package limits.
 
