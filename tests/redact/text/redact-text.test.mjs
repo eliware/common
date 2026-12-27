@@ -126,6 +126,7 @@ test("does not treat a JWT beyond the text limit as a boundary crossing", () => 
     secrets: ["S".repeat(40)],
   });
 
+  expect(output).toBe(`${"x".repeat(53)}[TRUNCATED]`);
   expect(output).not.toContain("eyJabcde");
   expect(output).toContain("[TRUNCATED]");
 });
