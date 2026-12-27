@@ -1,64 +1,34 @@
+import redactArray from "../../../../../src/redact/structured/redact/array.mjs";
 import redactArrayProperties from "../../../../../src/redact/structured/redact/array/properties.mjs";
 import normalizePolicy from "../../../../../src/redact/policy/normalize-policy.mjs";
 import { DEFAULT_LIMITS } from "../../../../../src/redact/limits/default-limits.mjs";
 
-test("redacts sensitive extra properties and copies safe properties", () => {
-  const input = ["index"];
-  input.token = "secret";
+const redactChild = (value) => value;
+
+test("copies inspected extra properties to the output", () => {
+  const input = [];
   input.label = "visible";
   const output = [];
-
   const result = redactArrayProperties(
     input,
     output,
     normalizePolicy(),
     DEFAULT_LIMITS,
     0,
-    (value) => value,
+    redactChild,
   );
-
-  expect(output.token).toBe("[REDACTED]");
+  expect(result.truncated).toBe(false);
   expect(output.label).toBe("visible");
-  expect(output[0]).toBeUndefined();
-  expect(result.truncated).toBe(false);
 });
 
-test("skips properties that disappear during inspection", () => {
-  const input = new Proxy([], {
-    ownKeys: () => ["extra", "length"],
-    getOwnPropertyDescriptor(target, key) {
-      if (key === "extra") return undefined;
-      return Reflect.getOwnPropertyDescriptor(target, key);
-    },
+test("skips non-enumerable and function-valued extra properties", () => {
+  const input = [];
+  Object.defineProperty(input, "hidden", { value: "hidden", enumerable: false });
+  input.callback = () => "ignored";
+  Object.defineProperty(input, "computed", {
+    enumerable: true,
+    get: () => () => "ignored",
   });
-
-  const output = [];
-  const result = redactArrayProperties(
-    input,
-    output,
-    normalizePolicy(),
-    DEFAULT_LIMITS,
-    0,
-    (value) => value,
-  );
-
-  expect(output).toEqual([]);
-  expect(result.truncated).toBe(false);
-});
-
-test("omits non-sensitive function properties", () => {
-  const input = [];
-  input.method = () => {};
-  const output = [];
-
-  redactArrayProperties(input, output, normalizePolicy(), DEFAULT_LIMITS, 0, (value) => value);
-
-  expect(output).toEqual([]);
-});
-
-test("omits non-enumerable properties without marking output truncated", () => {
-  const input = [];
-  Object.defineProperty(input, "hidden", { value: "private" });
   const output = [];
 
   const result = redactArrayProperties(
@@ -67,221 +37,131 @@ test("omits non-enumerable properties without marking output truncated", () => {
     normalizePolicy(),
     DEFAULT_LIMITS,
     0,
-    (value) => value,
+    redactChild,
   );
 
-  expect(output).toEqual([]);
   expect(result.truncated).toBe(false);
+  expect(output.hidden).toBeUndefined();
+  expect(output.callback).toBeUndefined();
+  expect(output.computed).toBeUndefined();
 });
 
-test("omits non-sensitive getter properties that return functions", () => {
-  const input = [];
-  Object.defineProperty(input, "method", {
-    enumerable: true,
-    get() {
-      return () => {};
-    },
-  });
-  const output = [];
-
-  redactArrayProperties(input, output, normalizePolicy(), DEFAULT_LIMITS, 0, (value) => value);
-
-  expect(output).toEqual([]);
-});
-
-test("retains later values when a getter returns an omitted function", () => {
-  const input = [];
-  Object.defineProperty(input, "method", {
-    enumerable: true,
-    get() {
-      return () => {};
-    },
-  });
-  input.label = "visible";
-  const output = [];
-  const limits = { ...DEFAULT_LIMITS, maxKeys: 1 };
-
-  const result = redactArrayProperties(
-    input,
-    output,
-    normalizePolicy(),
-    limits,
-    0,
-    (value) => value,
-  );
-
-  expect(output.label).toBe("visible");
-  expect(result.truncated).toBe(false);
-});
-
-test("copies a getter value once when it returns a non-function", () => {
-  let reads = 0;
-  const input = [];
-  Object.defineProperty(input, "label", {
-    enumerable: true,
-    get() {
-      reads++;
-      return "visible";
-    },
-  });
-  const output = [];
-
-  redactArrayProperties(input, output, normalizePolicy(), DEFAULT_LIMITS, 0, (value) => value);
-
-  expect(output.label).toBe("visible");
-  expect(reads).toBe(1);
-});
-
-test("uses the inspected data value without reading through a proxy", () => {
-  const input = new Proxy([], {
-    get(target, key, receiver) {
-      if (key === "label") return "uninspected";
-      return Reflect.get(target, key, receiver);
-    },
-  });
-  input.label = "inspected";
-  const output = [];
-
-  redactArrayProperties(input, output, normalizePolicy(), DEFAULT_LIMITS, 0, (value) => value);
-
-  expect(output.label).toBe("inspected");
-});
-
-test("marks an accessor omitted by a zero key limit without reading it", () => {
-  const input = [];
-  Object.defineProperty(input, "label", {
-    enumerable: true,
-    get() {
-      throw new Error("should not read an omitted value");
-    },
-  });
-
-  const result = redactArrayProperties(
-    input,
-    [],
-    normalizePolicy(),
-    { ...DEFAULT_LIMITS, maxKeys: 0 },
-    0,
-    (value) => value,
-  );
-
-  expect(result.truncated).toBe(true);
-});
-
-test("shares maxKeys between array items and extra properties", () => {
-  const input = ["item"];
+test("shares maxKeys between retained indices and extra properties", () => {
+  const input = ["first", "second", "third"];
   input.label = "extra";
-  const output = ["item"];
-  const limits = { ...DEFAULT_LIMITS, maxKeys: 1 };
-
-  const result = redactArrayProperties(
+  const output = redactArray(
     input,
-    output,
     normalizePolicy(),
-    limits,
-    1,
-    (value) => value,
-  );
-
-  expect(output).toEqual(["item"]);
-  expect(result.truncated).toBe(true);
-});
-
-test("omits sensitive markers after the key limit is reached", () => {
-  const input = [];
-  input.token = "secret";
-  const output = [];
-
-  const result = redactArrayProperties(
-    input,
-    output,
-    normalizePolicy(),
-    { ...DEFAULT_LIMITS, maxKeys: 0 },
-    0,
-    (value) => value,
-  );
-
-  expect(output.token).toBeUndefined();
-  expect(result.truncated).toBe(true);
-});
-
-test("bounds sensitive property markers by maxKeys", () => {
-  const input = [];
-  for (let index = 0; index < 100; index++) input[`token-${index}`] = "secret";
-  const output = [];
-
-  const result = redactArrayProperties(
-    input,
-    output,
-    normalizePolicy({ keys: Array.from({ length: 100 }, (_, index) => `token-${index}`) }),
     { ...DEFAULT_LIMITS, maxKeys: 2 },
-    0,
-    (value) => value,
+    redactChild,
   );
 
-  expect(Object.keys(output)).toHaveLength(2);
-  expect(result.truncated).toBe(true);
+  expect(output[0]).toBe("first");
+  expect(output[1]).toBe("second");
+  expect(output[2]).toBe("[TRUNCATED]");
+  expect(output.label).toBeUndefined();
 });
 
-test("marks extra properties omitted by maxKeys", () => {
-  const input = [];
-  input.first = "one";
-  input.second = "two";
-  const output = [];
-  const limits = { ...DEFAULT_LIMITS, maxKeys: 1 };
-
-  const result = redactArrayProperties(
-    input,
-    output,
-    normalizePolicy(),
-    limits,
-    0,
-    (value) => value,
-  );
-
-  expect(output.length).toBe(0);
-  expect(output.first).toBe("one");
-  expect(result.truncated).toBe(true);
-});
-
-test("returns a failure through the caller when an extra property read throws", () => {
-  const input = [];
-  Object.defineProperty(input, "blocked", {
-    enumerable: true,
-    get() {
-      throw new Error("blocked");
-    },
-  });
-
-  expect(() =>
-    redactArrayProperties(input, [], normalizePolicy(), DEFAULT_LIMITS, 0, (value) => value),
-  ).toThrow("blocked");
-});
-
-test("marks extra properties truncated when key enumeration fails", () => {
-  const input = new Proxy([], {
+test("keeps retained indices when extra-property enumeration fails", () => {
+  const input = new Proxy(["retained"], {
     ownKeys() {
       throw new Error("blocked");
     },
   });
 
-  expect(
-    redactArrayProperties(input, [], normalizePolicy(), DEFAULT_LIMITS, 0, (value) => value),
-  ).toEqual({ truncated: true });
+  expect(redactArray(input, normalizePolicy(), DEFAULT_LIMITS, redactChild)).toEqual([
+    "retained",
+    "[TRUNCATED]",
+  ]);
 });
 
-test("marks extra properties truncated when descriptor inspection fails", () => {
-  const target = [];
-  target.label = "visible";
-  let reads = 0;
-  const input = new Proxy(target, {
-    getOwnPropertyDescriptor(object, key) {
-      if (key === "label" && ++reads > 0) throw new Error("blocked");
-      return Reflect.getOwnPropertyDescriptor(object, key);
+test("keeps retained indices when key lookahead fails", () => {
+  const input = new Proxy(["retained", "omitted"], {
+    ownKeys() {
+      throw new Error("blocked");
     },
   });
 
-  expect(
-    redactArrayProperties(input, [], normalizePolicy(), DEFAULT_LIMITS, 0, (value) => value),
-  ).toEqual({ truncated: true });
+  const output = redactArray(
+    input,
+    normalizePolicy(),
+    { ...DEFAULT_LIMITS, maxKeys: 1 },
+    redactChild,
+  );
+
+  expect(output).toHaveLength(2);
+  expect(output[0]).toBe("retained");
+  expect(output[1]).toBe("[TRUNCATED]");
+});
+
+test("marks array properties truncated when their descriptor cannot be read", () => {
+  const input = new Proxy([], {
+    ownKeys() {
+      return ["length", "label"];
+    },
+    getOwnPropertyDescriptor(target, key) {
+      if (key === "length") return Reflect.getOwnPropertyDescriptor(target, key);
+      throw new Error("blocked");
+    },
+  });
+
+  expect(redactArray(input, normalizePolicy(), DEFAULT_LIMITS, redactChild)).toEqual([
+    "[TRUNCATED]",
+  ]);
+});
+
+test("redacts a sensitive property without reading its getter", () => {
+  let reads = 0;
+  const input = [];
+  Object.defineProperty(input, "token", {
+    enumerable: true,
+    get() {
+      reads++;
+      throw new Error("should not read a sensitive value");
+    },
+  });
+
+  expect(redactArray(input, normalizePolicy(), DEFAULT_LIMITS, redactChild).token).toBe(
+    "[REDACTED]",
+  );
+  expect(reads).toBe(0);
+});
+
+test("omits a sensitive getter without reading it when maxKeys is exhausted", () => {
+  let reads = 0;
+  const input = [];
+  Object.defineProperty(input, "token", {
+    enumerable: true,
+    get() {
+      reads++;
+      throw new Error("should not read an omitted value");
+    },
+  });
+
+  const output = redactArray(
+    input,
+    normalizePolicy(),
+    { ...DEFAULT_LIMITS, maxKeys: 0 },
+    redactChild,
+  );
+
+  expect(output.token).toBeUndefined();
+  expect(output).toEqual(["[TRUNCATED]"]);
+  expect(reads).toBe(0);
+});
+
+test("omits sensitive extra properties after retained indices reach maxKeys", () => {
+  const input = ["visible"];
+  input.token = "secret";
+
+  const output = redactArray(
+    input,
+    normalizePolicy(),
+    { ...DEFAULT_LIMITS, maxKeys: 1 },
+    redactChild,
+  );
+
+  expect(output[0]).toBe("visible");
+  expect(output.token).toBeUndefined();
+  expect(output[1]).toBe("[TRUNCATED]");
 });

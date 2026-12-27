@@ -34,4 +34,4 @@ const patchLoggerLevels = (logger) => {
 };
 
 export default patchLoggerLevels;
-import createChildLoggerWrapper from "./child-logger.mjs";
+import createChildLoggerWrapper from "./child/wrapper.mjs";

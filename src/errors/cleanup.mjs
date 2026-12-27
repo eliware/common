@@ -1,7 +1,7 @@
 import createHandlerRemoval from "./handler-removal.mjs";
 import createAbortRegistration from "./cleanup/abort/registration.mjs";
 import finalizeCleanup from "./cleanup/finalize.mjs";
-import setRegistrationRemoved from "./registration/update/removed.mjs";
+import runCleanupState from "./cleanup/state.mjs";
 
 function createCleanup({
   processObj,
@@ -21,18 +21,12 @@ function createCleanup({
     handlers,
     detachedEvents,
   });
-  const removeHandlers = () => {
-    if (registration.removed) return;
-    setRegistrationRemoved(registration, true);
-    try {
+  const removeHandlers = () =>
+    runCleanupState(registration, () => {
       removeHandlersFromProcess();
       abortRegistration.remove(removeHandlers);
       finalizeCleanup({ registrations, processObj });
-    } catch (error) {
-      setRegistrationRemoved(registration, false);
-      throw error;
-    }
-  };
+    });
   return { removeHandlers, setAbortListener: abortRegistration.setListener };
 }
 
