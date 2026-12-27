@@ -17,6 +17,27 @@ test("attempts every process listener removal", () => {
   expect(failing.off).toHaveBeenCalledTimes(4);
 });
 
+test("retries after listener removal succeeds but reconciliation throws", () => {
+  const processObj = createProcessEventSource();
+  const registration = registerHandlers({
+    processObj,
+    log: { debug: jest.fn(), error: jest.fn(), warn: jest.fn() },
+    events: ["warning"],
+  });
+  const [handler] = processObj.listeners("warning");
+  processObj.listeners
+    .mockImplementationOnce(() => [handler])
+    .mockImplementationOnce(() => {
+      throw new Error("reconciliation failed");
+    })
+    .mockImplementationOnce(() => []);
+
+  expect(() => registration.removeHandlers()).toThrow("reconciliation failed");
+  expect(registration.removed).toBe(false);
+  expect(registration.removeHandlers).not.toThrow();
+  expect(registration.removed).toBe(true);
+});
+
 test("keeps cleanup retryable when a process removal throws undefined", () => {
   const processObj = createProcessEventSource();
   processObj.off.mockImplementationOnce(() => {

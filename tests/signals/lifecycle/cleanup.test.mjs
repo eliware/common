@@ -224,3 +224,25 @@ test("removes an abort listener when attachment throws after adding it", () => {
   expect(listeners.size).toBe(0);
   expect(processObj.off).toHaveBeenCalled();
 });
+
+test("rolls back an abort listener when attachment aborts synchronously and throws", () => {
+  const processObj = makeProcess();
+  const listeners = new Set();
+  const signal = {
+    aborted: false,
+    addEventListener(_event, listener) {
+      listeners.add(listener);
+      listener();
+      throw new Error("attachment failed");
+    },
+    removeEventListener(_event, listener) {
+      listeners.delete(listener);
+    },
+  };
+
+  expect(() =>
+    registerSignals({ processObj, log: makeLog(), signals: ["SIGTERM"], signal }),
+  ).toThrow("attachment failed");
+  expect(listeners.size).toBe(0);
+  expect(processObj.off).toHaveBeenCalled();
+});
