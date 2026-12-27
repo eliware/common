@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import inspectErrorProperties from "../../../../src/redact/inspection/inspect/properties-from-error.mjs";
+import inspectErrorProperties from "../../../../../src/redact/inspection/inspect/error/properties.mjs";
 
 test("returns inspected entries with values and enumerable key lookup", () => {
   const error = Object.assign(new Error("failed"), { detail: "visible", extra: "hidden" });

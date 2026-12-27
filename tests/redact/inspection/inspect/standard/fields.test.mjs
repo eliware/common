@@ -1,4 +1,4 @@
-import inspectErrorProperties from "../../../../../src/redact/inspection/inspect/properties-from-error.mjs";
+import inspectErrorProperties from "../../../../../src/redact/inspection/inspect/error/properties.mjs";
 import selectStandardErrorFields from "../../../../../src/redact/inspection/inspect/standard/fields.mjs";
 
 function select(error, maxKeys = Infinity, shouldSkipValue = () => false) {

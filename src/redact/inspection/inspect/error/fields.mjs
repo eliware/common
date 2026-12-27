@@ -1,5 +1,5 @@
-import inspectErrorProperties from "./properties-from-error.mjs";
-import selectStandardErrorFields from "./standard/fields.mjs";
+import inspectErrorProperties from "./properties.mjs";
+import selectStandardErrorFields from "../standard/fields.mjs";
 
 function inspectErrorFields(error, maxKeys = Infinity, shouldSkipValue = () => false) {
   const inspected = inspectErrorProperties(error, maxKeys, shouldSkipValue);
